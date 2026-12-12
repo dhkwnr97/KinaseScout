@@ -1,0 +1,32 @@
+name: Test KinaseScout
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python: "3.11"
+          - os: windows-latest
+            python: "3.13"
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.14"
+          enable-cache: false
+      - run: uv sync --locked --all-extras --python ${{ matrix.python }}
+      - run: uv run --no-sync ruff check src tests
+      - run: uv run --no-sync ruff format --check src tests
+      - run: uv run --no-sync kinasescout fetch --dest data/raw/informers-1.0.2/data
+      - run: uv run --no-sync pytest -q -rs
+      - run: uv build
+      - run: uvx --from ./dist/kinasescout-0.1.0-py3-none-any.whl kinasescout --version
