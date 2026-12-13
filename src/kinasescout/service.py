@@ -11,6 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
+from .bundle import bind, correct
 from .case import Case, initialize, read
 from .chemistry import morgan
 from .policies import components, rank
@@ -20,7 +21,9 @@ from .report import render
 __all__ = ["initialize", "inspect", "run"]
 
 
-def _prepare(folder: Path, panel: Panel) -> tuple[Case, np.ndarray, np.ndarray, dict]:
+def _prepare(
+    folder: Path, panel: Panel, policy=None, bundle=None
+) -> tuple[Case, np.ndarray, np.ndarray, dict, tuple]:
     case = read(folder, panel)
     if case.smiles:
         matrix, sim, representation = morgan(panel, case.smiles)
@@ -65,15 +68,24 @@ def _prepare(folder: Path, panel: Panel) -> tuple[Case, np.ndarray, np.ndarray, 
         "warnings": warnings,
         "status": status,
     }
-    return case, training, weights, summary
+    model = bind(panel, case, summary, policy, bundle)
+    return case, training, weights, summary, (matrix, group, model)
 
 
-def inspect(folder: Path, panel: Panel) -> dict:
-    return _prepare(folder, panel)[-1]
+def inspect(folder: Path, panel: Panel, *, policy=None, bundle=None) -> dict:
+    return _prepare(folder, panel, policy, bundle)[3]
 
 
-def run(folder: Path, panel: Panel, out: Path, *, expected_id: str | None = None) -> dict:
-    case, train, weights, summary = _prepare(folder, panel)
+def run(
+    folder: Path,
+    panel: Panel,
+    out: Path,
+    *,
+    expected_id: str | None = None,
+    policy=None,
+    bundle=None,
+) -> dict:
+    case, train, weights, summary, (matrix, group, model) = _prepare(folder, panel, policy, bundle)
     if expected_id is not None and summary["input_id"] != expected_id:
         raise ValueError("Input changed after inspection. Inspect it again.")
     lookup = {key: i for i, key in enumerate(panel.assays)}
@@ -83,6 +95,12 @@ def run(folder: Path, panel: Panel, out: Path, *, expected_id: str | None = None
     selected = {name: [] for name in ("prevalence", "neighbor", "cohit", "blend", "coverage")}
     if panel.activity is not None:
         selected.update(square=[], square_blend=[])
+    if not budget and model is not None:
+        summary.update(
+            effective_policy="square_blend",
+            default_policy="square_blend",
+            fallback_reason=summary["status"],
+        )
     rows = []
     if budget:
         ranked = rank(
@@ -94,6 +112,12 @@ def run(folder: Path, panel: Panel, out: Path, *, expected_id: str | None = None
             budget,
             activity=None if panel.activity is None else panel.activity[train],
         )
+        if model is not None:
+            fractions = {lookup[k]: v / 100 for k, v in case.observed.items()}
+            correct(
+                ranked, summary, panel, model, train, matrix, group, fractions, candidates, budget
+            )
+            selected["pocket_onehot"] = []
         for method, indices in ranked.orders.items():
             for position, j in enumerate(indices, 1):
                 key = panel.assays[j]

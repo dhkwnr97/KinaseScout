@@ -54,10 +54,87 @@ def parser() -> argparse.ArgumentParser:
             identity.add_argument("--smiles", default="")
         if name == "run":
             cmd.add_argument("--out", type=Path, default=Path("runs"))
+        if name in ("run", "inspect"):
+            cmd.add_argument("--policy")
+            cmd.add_argument("--bundle", type=Path)
+        if name == "run":
+            cmd.add_argument("--expected-id")
+        if name == "mcp":
+            cmd.add_argument("--annotations", action="store_true")
+    for name in ["audit-inputs", "prepare-targets", "study", "explain", "plugin"]:
+        cmd = commands.add_parser(name)
+        cmd.add_argument("--out", type=Path, required=True)
+        if name in ("audit-inputs", "study"):
+            cmd.add_argument("--protocol", type=Path, required=True)
+        if name in ("audit-inputs", "plugin"):
+            cmd.add_argument("--root", type=Path, required=True)
+        if name in ("prepare-targets", "study"):
+            cmd.add_argument("--audit", type=Path, required=True)
+        if name in ("prepare-targets", "explain"):
+            cmd.add_argument("--mapping", type=Path)
+        if name == "prepare-targets":
+            mode = cmd.add_mutually_exclusive_group()
+            mode.add_argument("--offline", action="store_true")
+            mode.add_argument("--allow-network", action="store_true")
+            cmd.add_argument("--ids", type=Path)
+            cmd.add_argument("--cache", type=Path)
+        if name == "study":
+            cmd.add_argument("--targets", type=Path, required=True)
+            cmd.add_argument("--modules", default="core")
+            cmd.add_argument("--esm-cache", type=Path)
+            cmd.add_argument("--gnn-curation", type=Path)
+            cmd.add_argument("--exploratory-proxy", action="store_true")
+            cmd.add_argument("--reason", default="Initial locked replay")
+        if name == "explain":
+            cmd.add_argument("--run", type=Path, required=True)
+            cmd.add_argument("--sites", type=Path)
+            cmd.add_argument("--afk", type=Path)
+        if name == "plugin":
+            cmd.add_argument("--output-root", type=Path, required=True)
+            options = cmd.add_mutually_exclusive_group(required=True)
+            options.add_argument("--toy", action="store_true")
+            options.add_argument("--reference", type=Path)
     return root
 
 
 def dispatch(args):
+    if args.command == "audit-inputs":
+        from .research.inputs import audit
+
+        r = audit(args.root, args.protocol, args.out)
+        return dict(
+            out=str(args.out),
+            primary=r["primary"]["status"],
+            n=r["primary"]["n"],
+            external=r["external"],
+        )
+    if args.command == "prepare-targets":
+        from .research.targets import prepare
+
+        return prepare(args.audit, args.out, args.cache, args.ids, args.allow_network, args.mapping)
+    if args.command == "study":
+        from .research.compare import study
+
+        r = study(
+            args.audit,
+            args.targets,
+            args.protocol,
+            args.out,
+            args.modules.split(","),
+            args.exploratory_proxy,
+            args.reason,
+            args.esm_cache,
+            args.gnn_curation,
+        )
+        return dict(out=str(args.out), id=r["id"], decisions=r["decisions"])
+    if args.command == "explain":
+        from .afk import explain
+
+        return explain(args.run, args.sites, args.afk, args.out, args.mapping)
+    if args.command == "plugin":
+        from .plugin import build
+
+        return build(args.root, args.output_root, args.out, args.reference)
     if args.command == "fetch":
         reference.fetch(args.dest)
         return {"reference": str(args.dest), "sha256": reference.HASHES}
@@ -78,12 +155,19 @@ def dispatch(args):
         service.initialize(args.input, panel, args.reference_id, args.smiles)
         return {"input": str(args.input), "reference": panel.version}
     if args.command == "inspect":
-        return service.inspect(args.input, panel)
+        return service.inspect(args.input, panel, policy=args.policy, bundle=args.bundle)
     if args.command == "mcp":
         from .connector import serve
 
-        return serve(args.root, args.output_root, panel)
-    run = service.run(args.input, panel, args.out)
+        return serve(args.root, args.output_root, panel, args.annotations)
+    run = service.run(
+        args.input,
+        panel,
+        args.out,
+        expected_id=args.expected_id,
+        policy=args.policy,
+        bundle=args.bundle,
+    )
     return {"report": str(args.out / run["run_id"] / "report.html"), **run}
 
 
@@ -94,6 +178,6 @@ def main() -> int:
         result = dispatch(args)
         if result is not None:
             print(json.dumps(result, indent=2, allow_nan=False))
-    except (OSError, ValueError, csv.Error, KeyError, OverflowError) as err:
+    except (ImportError, OSError, ValueError, csv.Error, KeyError, OverflowError) as err:
         root.error(str(err))
     return 0

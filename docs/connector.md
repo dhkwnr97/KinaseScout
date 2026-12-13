@@ -2,9 +2,49 @@
 
 KinaseScout runs over standard input and output (stdio). It reads four named files per case and writes a new report for each run. The server makes no network requests. Your host may transmit tool responses to its model provider. Use de-identified case and source labels, and keep private data outside shared folders.
 
+## Local marketplaces
+
+Start with the [one-time build](../README.md#install-a-local-assistant-plugin). The generated directory contains a skill, a stdio configuration and both hosts’ manifests. It points to the installed Python environment and absolute input, output and reference paths. Rebuild in a new directory after moving any of them. Do not publish the generated folder. No credentials, raw cases, models or reference tables belong in it.
+
+Use the local marketplace picker where supported. Alternatively run the commands for your host from the checkout.
+
+**[Codex](https://developers.openai.com/plugins/build/plugins)**
+
+```sh
+codex plugin marketplace add ./dist/KinaseScout-local
+codex plugin add kinasescout@kinasescout-local
+```
+
+**[Claude Code](https://code.claude.com/docs/en/plugin-marketplaces)**
+
+```sh
+claude plugin marketplace add ./dist/KinaseScout-local
+claude plugin install kinasescout@kinasescout-local
+```
+
+Restart the session. If tools are missing, check the host’s enabled plugin list, the interpreter in `.mcp.json` and whether the host allows local stdio. Use the manual setup below as a fallback. Avoid registering the same server twice.
+
+> KinaseScout으로 pkis-demo를 분석해 줘. 추천 검사 5개와 이웃 모델과의 차이, 제외 이유를 정리하고 HTML 보고서와 CSV 링크를 보여 줘.
+
+For this public example without observations the expected order is KIT, ERBB4, PLK1, Aurora.C, PYK2. The results are suggestions. No measured outcome is implied.
+
+## Phosphosite context
+
+Run the following with an existing toy run ID and the synthetic CSVs in this checkout. Use a fresh destination.
+
+```sh
+kinasescout explain --run runs/RUN_ID --sites examples/synthetic/sites.csv --afk examples/synthetic/afk.csv --mapping examples/synthetic/kinases.csv --out runs/toy-sites
+```
+
+For the plugin place those three named CSVs in `cases/_annotations/DATASET_ID/` before starting a session. Use letters, digits, hyphens or underscores for the ID. Each file has a 20 MB server limit. The generated server enables `explain_sites(run_id, dataset_id)`. Manual servers require `--annotations`. Only registered data and a session run can be used. Do not supply arbitrary paths. The inference functions ignore these files.
+
+Supply the uppercase substrate sequence in the `sequence` column and its SHA-256 in both tables. Missing sequence or a mismatch yields `ambiguous`. Positions start at one. Only S/T are supported. Preserve the source’s release or snapshot hash, HTTPS URL, scope (`top_k` or `complete`) and license. Leave missing rank or pair scores blank. The mapping file records a reviewed assay-to-kinase identity. Do not infer an isoform from a gene symbol. Unknown mapping is ambiguous. Absence from a partial list carries no negative label. Review the [AFK data terms](https://alphafold.ebi.ac.uk/download) before use. Keep noncommercial annotation data outside the distribution.
+
+`explanation.json` and its own `report.html` preserve the ranking digest. The two scores refer to site confidence and kinase–site prediction. Neither quantifies drug inhibition. See [public data check](v0.3/RESULTS.md#alphafold-kinome).
+
 ## Install and check the executable
 
-From the v0.2.0 source directory, install KinaseScout with both optional extras in a dedicated environment. These Windows PowerShell commands use the active Python 3.11+ installation.
+From the v0.3.0 source directory, install KinaseScout with both optional extras in a dedicated environment. These Windows PowerShell commands use the active Python 3.11+ installation.
 
 ```powershell
 python -m venv .ks
@@ -44,7 +84,7 @@ For hosts that accept a JSON `mcpServers` configuration, use the same executable
 }
 ```
 
-Restart the host after configuration. This project tests the SDK client and server together. Host-specific installation and marketplace distribution are outside that test.
+Restart the host after configuration. This project tests the SDK client and server together. Local marketplace installation was also checked with isolated CLI profiles. Desktop GUI installation and public distribution were not tested.
 
 > Use KinaseScout on the demo folder. Compare the five selected assays with the structural neighbors, explain the exclusions and give me the report path.
 

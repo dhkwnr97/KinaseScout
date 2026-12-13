@@ -2,13 +2,86 @@
 
 **Choose up to five unmeasured kinase assays for one compound.** KinaseScout combines chemical similarity and existing inhibition measurements, excludes unavailable and previously measured assays, and compares multiple ways to spend a fixed assay budget.
 
-[v0.2.0 results](docs/v0.2/README.md) · [Use a local assistant](docs/connector.md) · [Read the evidence](docs/methods.md)
+[v0.3 validation](docs/v0.3/RESULTS.md) · [Change log](CHANGELOG.md) · [Use a local assistant](docs/connector.md) · [Read the evidence](docs/methods.md)
 
 This research preview supports compatible 1 µM enzyme activity assays from a 192-column PKIS1 reference. The default cutoff is 90% inhibition. A high score suggests a follow-up measurement. It cannot establish binding affinity, cellular effects, selectivity or clinical safety.
 
+[Download v0.3.0](https://github.com/dhkwnr97/KinaseScout/releases/tag/v0.3.0) · [Install](#install) · [Assistant](#install-a-local-assistant-plugin) · [Toy walkthrough](#try-it-with-fictional-data) · [Your data](#prepare-a-case) · [Scoring](#how-the-ranking-works) · [Benchmarks](#reproduce-the-benchmarks)
+
+## Which experiment should I run next?
+
+Suppose a lead inhibits its intended kinase and you can afford five more enzyme assays. Related compounds may inhibit a second kinase. A positive result on your lead may also point to a recurring pattern across the panel. KinaseScout combines these clues to prioritize experiments.
+
+| Question | What to inspect | What to verify experimentally |
+|---|---|---|
+| Which potential off-targets deserve attention? | Default shortlist and structural neighbors | Activity on the relevant construct under comparable conditions |
+| Does my measured profile change the shortlist? | Compare neighbor, co-hit and blended rankings | Reproducibility of the shared inhibition pattern |
+| Could a kinase be relevant to a phosphosite? | Optional kinase–substrate annotations | Cellular exposure, target engagement and site-specific changes |
+
+In computer-aided drug design (CADD), use the shortlist during lead profiling. Record your assay budget, save the ranking and evaluate it against new measurements. The objective rewards **at least one additional hit**. A low rank cannot clear a safety liability. Keep mandatory safety assays in your experimental plan. Single-dose inhibition alone gives neither an IC50 nor a binding mechanism.
+
+## Install
+
+Use Python 3.11+ and a CPU. Extract the release's **Source code (zip)** and open its directory or clone the tag below.
+
+```sh
+git clone --branch v0.3.0 --depth 1 https://github.com/dhkwnr97/KinaseScout.git
+cd KinaseScout
+python -m venv .ks
+```
+
+If you downloaded the ZIP, run only the last command. Activate with `.\.ks\Scripts\Activate.ps1` in PowerShell or `source .ks/bin/activate` in Bash. If activation is restricted, use [explicit executable paths](docs/connector.md#install-and-check-the-executable).
+
+```sh
+python -m pip install ".[chem,mcp]"
+kinasescout --version
+```
+
+For the toy and reference-ID CLI alone, `python -m pip install .` suffices. The `chem` extra adds RDKit for SMILES. The `mcp` extra supports the Model Context Protocol. For an existing workflow, install the downloaded wheel with `python -m pip install kinasescout-0.3.0-py3-none-any.whl`. Keep the checkout for tutorials.
+
+## Install a local assistant plugin
+
+Build a local marketplace once per computer. Keep the environment installed. The example uses a public reference ID and no initial measurements.
+
+```sh
+python -m pip install ".[chem,mcp]"
+kinasescout fetch --dest reference
+kinasescout init --reference reference --reference-id 16236469 --input cases/pkis-demo
+kinasescout plugin --root cases --output-root runs --reference reference --out dist/KinaseScout-local
+```
+
+Add the absolute path to **dist/KinaseScout-local** as a local marketplace in Codex or Claude Code. Install **kinasescout** from **kinasescout-local** and start a fresh session. See [host commands and troubleshooting](docs/connector.md). Private inputs stay outside the plugin directory. Your assistant host may send tool results to its provider.
+
+> Use KinaseScout on pkis-demo. Show the top five assays, compare them with the neighbor policy, explain exclusions and link the HTML report and CSV.
+
+| Host | Add marketplace | Install |
+|---|---|---|
+| Codex | `codex plugin marketplace add ./dist/KinaseScout-local` | `codex plugin add kinasescout@kinasescout-local` |
+| Claude Code | `claude plugin marketplace add ./dist/KinaseScout-local` | `claude plugin install kinasescout@kinasescout-local` |
+
+> KinaseScout으로 pkis-demo를 분석해 줘. 추천 검사 5개와 제외 이유를 설명하고, 이웃 모델과 비교해서 HTML 보고서와 CSV 링크를 보여 줘.
+
+Expect KIT, ERBB4, PLK1, Aurora.C and PYK2 for the unedited public case. The plugin can inspect a case, rank assays, compare policies, retrieve observation evidence, export reports and explain registered sites. Keep held-out outcomes outside the assistant input directory.
+
+For your own data, [prepare one case per compound](#prepare-a-case) under the configured input root. A local assistant with file access can help translate existing tables. Verify assay IDs, concentrations, units and replicates before ranking. Never infer missing measurements. For a fully offline first run, replace the reference arguments with `--toy` and use the [fictional case](#try-it-with-fictional-data).
+
+## What changed in v0.3
+
+The study withholds an entire author-defined chemical series at a time. After five observed assays, success means at least one further hit among the next five. There were 113 compounds with any remaining hit. All 323 compounds count toward yield.
+
+| Policy | Supplied ECFP4 | Rebuilt Morgan |
+|---|---:|---:|
+| **square_blend** | **43/323** | **41/323** |
+| Empirical residuals, all targets | 45/323 | 43/323 |
+| Exploratory canonical pocket | 46/323 | 43/323 |
+| Matched family control | 46/323 | 44/323 |
+| Greedy scenario coverage | 34/323 | 35/323 |
+
+No challenger qualified. The pocket comparison used provisional accession-level features. The original study could not complete the prespecified construct-level and neural comparisons. A [follow-up exploratory neural study](docs/v0.3/neural/README.md) trained a D-MPNN and evaluated frozen ESM-2 on public data. Neither qualified. Defaults stay **square_blend** for continuous PKIS1 and **blend** for binary panels. [Study results, negative controls and reproduction](docs/v0.3/RESULTS.md) explain why. Optional [phosphosite explanations](docs/connector.md#phosphosite-context) run separately after ranking.
+
 ## Try it with fictional data
 
-Run from the v0.2.0 source directory. Use Python 3.11 or later in a virtual environment. The wheel runs on a CPU. The example needs no account, API key or reference download.
+Run from the v0.3.0 source directory. Use Python 3.11 or later in a virtual environment. The wheel runs on a CPU. The example needs no account, API key or reference download.
 
 ```sh
 python -m pip install .
@@ -21,9 +94,31 @@ Open the `report.html` path printed by the last command. The example has six can
 
 To use a natural-language assistant, follow the [local MCP setup](docs/connector.md). The same analysis runs through the CLI and the connector.
 
+### Compare, explain and evaluate
+
+In `ranking.csv`, compare `blend` with `coverage`. Coverage selects A8 instead of A6 because it rewards newly covered reference profiles. A1 at 95% contributes to co-hit. A2 at 10% is excluded from further selection and adds no positive evidence.
+
+Replace `RUN_ID` below with the returned `run_id`. In PowerShell you can also repeat the run with an input check and capture the ID automatically.
+
+```powershell
+$case = kinasescout inspect --toy --input cases/demo | ConvertFrom-Json
+$result = kinasescout run --toy --input cases/demo --out runs --expected-id $case.input_id | ConvertFrom-Json
+Start-Process $result.report
+$result.run_id
+```
+
+```sh
+kinasescout explain --run runs/RUN_ID --sites examples/synthetic/sites.csv --afk examples/synthetic/afk.csv --mapping examples/synthetic/kinases.csv --out runs/toy-sites
+kinasescout evaluate --run runs/RUN_ID --truth examples/synthetic/truth.csv
+```
+
+1. Open `runs/toy-sites/report.html`. Missing mappings remain ambiguous. The explanation records the ranking hash so you can check that the order stayed unchanged.
+2. Look for `complete: true` and `measured: 6`. The fictional outcomes include A3 at exactly 90% and A8 at 95%. The blend finds A3, so `conditional_hit` is true. This example checks the workflow only.
+3. For a local assistant trial, run `kinasescout plugin --toy --root cases --output-root runs --out dist/KinaseScout-toy`. Register that directory with [one host](docs/connector.md#local-marketplaces) and ask about `demo`. Use a separate profile or remove the toy registration before installing the real reference. For manual stdio integration, use `kinasescout mcp --toy --root cases --output-root runs --annotations` as the host command. It waits for protocol messages.
+
 ## Use the PKIS1 reference
 
-The explicit fetch command downloads three pinned files (2.43 MB in total) from [the informer dataset](https://github.com/SpencerEricksen/informers/tree/5fd3934f5789c371026fc9eece1846ff1294122b/data) and verifies their SHA-256 checksums. All other analysis runs locally. You can also point `--reference` to an existing copy of that data directory.
+The explicit fetch command downloads three pinned files (2.43 MB in total) from [the informer dataset](https://github.com/SpencerEricksen/informers/tree/5fd3934f5789c371026fc9eece1846ff1294122b/data) and verifies their SHA-256 checksums. Inference runs locally. The separate research command `prepare-targets` can query public IDs only when explicitly enabled. You can also point `--reference` to an existing copy of that data directory.
 
 ```sh
 kinasescout fetch --dest reference
@@ -77,6 +172,30 @@ kinasescout evaluate --run runs/RUN_ID --truth heldout/truth.csv
 
 A missing outcome remains unknown. The per-case conditional hit is defined only when all candidates have labels and at least one is positive. Evaluation verifies the saved files and prints JSON without changing the original run.
 
+## How the ranking works
+
+**1. Define the comparison.** Operational PKIS1 runs exclude the query and its connected similarity group at the 0.60 threshold, including compounds linked through intermediate neighbors. Only the remaining reference rows contribute to the estimates below. Filter measured, disabled and declared primary-target assays out of the decision set.
+
+**2. Estimate chemical support.** Let $x_{ij}$ be the reference inhibition fraction for compound $i$ and assay $j$, and $h_{ij}=\mathbf{1}[x_{ij}\geq 0.90]$. Take up to five nearest reference compounds with positive Tanimoto similarity $s_i$. Compute
+
+$$
+Q_j=\frac{\sum_{i\in N}s_i x_{ij}^2}{\sum_{i\in N}s_i}.
+$$
+
+Squaring gives stronger responses more influence while preserving differences below the cutoff. For example, 80% and 40% contribute 0.64 and 0.16 before weighting. For binary data, substitute $h_{ij}$ for $x_{ij}^2$.
+
+**3. Use disclosed hits.** Let $p_j$ be the training hit frequency, $n_a$ the number of training compounds hitting assay $a$, and $n_{aj}$ the number hitting both. For the set $P$ of observed query hits, use
+
+$$
+C_j=\frac{1}{|P|}\sum_{a\in P}\frac{n_{aj}+p_j}{n_a+1}.
+$$
+
+One extra observation at the background rate stabilizes rare pairs. If $P$ is empty, use $C_j=p_j$. A measured negative removes an assay from consideration without adding a co-hit term.
+
+**4. Spend the budget.** Rank eligible assays by $S_j=(Q_j+C_j)/2$ and take up to the budget. Equal weights are a design choice. These scores have no calibrated probability interpretation. If the run abstains, review the structure and reference support.
+
+**5. Check outcomes separately.** A case succeeds when any selected assay reaches the cutoff. Overall yield divides successes by all cases. Conditional Hit@5 divides by cases where at least one remaining assay could succeed. Reporting both separates the opportunity to find a hit from the ability to rank it.
+
 ## Reproduce the benchmarks
 
 ```sh
@@ -86,6 +205,8 @@ kinasescout benchmark --reference reference --scenario fixed-morgan
 ```
 
 The last command requires the chemistry extra. In the historical replay, the blend reached 72.33% Hit@5 after disclosing a known positive for each of 77 multi-hit compounds at a 0.60 similarity split. With five assays chosen from training frequencies instead, the blend found an additional positive for **70 of 366** compounds. Under the same fixed-panel protocol, **square_blend found 90 of 366** (68.70% of 131 eligible compounds). The historical replay answers a different question. See the [full denominators, uncertainty and sensitivity analysis](docs/methods.md). Independent validation remains open.
+
+For sensitivity checks use `--scenario fixed-strict` (0.50 similarity threshold) or `--scenario fixed-union` (combined exclusions). The toy has no real chemical series. Follow the [research commands](docs/v0.3/RESULTS.md) for `audit-inputs`, `prepare-targets` and `study`, and the [separate neural workflow](docs/v0.3/neural/README.md). These require additional datasets. Ranking a case requires no training step.
 
 ## Develop locally
 

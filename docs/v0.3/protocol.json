@@ -1,0 +1,64 @@
+{
+  "schema": "kinasescout.research.v0.3.1",
+  "base_tag": "v0.2.0",
+  "base_commit": "12c2451398646c6b7b21d4c6e41150ce90d33df8",
+  "primary": {
+    "panel": "PKIS1",
+    "concentration_uM": 1,
+    "hit_fraction": 0.9,
+    "split": "author_chemotype_logo_complete",
+    "similarity": "supplied",
+    "n": 323,
+    "groups": 31,
+    "observed": 5,
+    "budget": 5,
+    "eligible": 113,
+    "endpoint": "unconditional_any_hit_yield",
+    "baseline": "square_blend",
+    "baseline_success": 43,
+    "challenger": "pocket_onehot",
+    "selector": "topk"
+  },
+  "residual": {
+    "neighbors": 5,
+    "rho": 0.5,
+    "eta": 0.5,
+    "lambda": 1,
+    "sd_floor": 0.001,
+    "jitter": 1e-8,
+    "min_mapped_positions": 68,
+    "pocket_length": 85
+  },
+  "controls": {
+    "shuffle_count": 199,
+    "shuffle_quantile": 0.95,
+    "quantile_method": "higher",
+    "min_unique_shuffles": 100
+  },
+  "inference": {
+    "seed": 20261212,
+    "bootstrap_replicates": 10000,
+    "interval": 0.95,
+    "unit": "chemotype"
+  },
+  "gate": {
+    "min_gain_pp": 2,
+    "min_net": 7,
+    "macro_gain_strictly_positive": true,
+    "union60_min_net": 0,
+    "external_required_for_default": true
+  },
+  "external": {
+    "kirhub_outcomes": "sealed"
+  },
+  "optional": {
+    "esm": "esm2_t12_35M_UR50D",
+    "gnn_seeds": [
+      11,
+      29,
+      47
+    ],
+    "gnn_max_epochs": 30,
+    "gnn_gpu_hour_cap": 8
+  }
+}

@@ -45,7 +45,7 @@ th,td{{padding:10px 5px;border-bottom:1px solid #d5e3e3}}meter{{accent-color:#02
 <p>{run["observed_count"]} observed · {run["candidate_count"]} candidates · {run["training_count"]} training compounds · Maximum Tanimoto {run["max_similarity"]:.3f}</p>
 <table><thead><tr><th>Rank</th><th>Assay</th><th>Ranking score</th></tr></thead><tbody>{details}</tbody></table>
 <p>The blend gives equal weight to {"squared inhibition" if policy == "square_blend" else "binary hits"} from up to five neighbors and smoothed co-activity with known positives. With no positive, the latter uses training prevalence.</p>
-<p>Scores order tests. Success probabilities and downstream biological effects remain unknown.</p></article>
+<p>Requested {escape(run["requested_policy"])} · Effective {escape(run["effective_policy"])} · Fallback {escape(run["fallback_reason"] or "none")}</p><p>Scores order tests. Success probabilities and downstream biological effects remain unknown.</p></article>
 <article><h2>How the alternatives compare</h2>
 <table><thead><tr><th>Policy</th><th>In selection order</th><th>Shared with {policy}</th></tr></thead><tbody>{comparison}</tbody></table>
 <p>Coverage rewards newly captured reference profiles and uses both negative and positive observations.</p></article>

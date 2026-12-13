@@ -1,0 +1,2 @@
+taxon,substrate_accession,isoform,sequence_sha256,residue,position_1based,kinase_accession,kinase_isoform,rank,pair_score,site_trust,list_scope,source_url,release,license
+9606,DEMO,canonical,3d4c46514897ddad63729ddb8aa9131f9c56e8ba1cc91250fe2af0ba9fd6d8d2,S,2,DEMO_K,canonical,1,0.4,3.2,top_k,https://example.org/synthetic,synthetic,CC BY-NC 4.0

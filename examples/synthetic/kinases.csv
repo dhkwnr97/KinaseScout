@@ -1,0 +1,2 @@
+assay_id,taxon,kinase_accession,kinase_isoform,mapping_status,evidence_url
+A3,9606,DEMO_K,canonical,verified,https://example.org/synthetic

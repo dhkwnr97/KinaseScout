@@ -1,0 +1,27 @@
+space	module	status	success	against	reason
+supplied90	krr_square	rejected	39	square_blend	Control only, no promotion rule
+supplied90	marginal	rejected	35	square_blend	Control only, no promotion rule
+supplied90	greedy	rejected	34	marginal,square_blend	Require +7 and positive macro vs both, no union loss
+supplied90	empirical_all	rejected	45	square_blend	Control only, no promotion rule
+supplied90	proxy_onehot	inconclusive	46	square_blend,proxy_family,permutation95	Unverified proxy. Net +3 vs required +7, family 46, permutation q95 46, union 89/366 vs 91.
+supplied90	proxy_mask	inconclusive	44	square_blend	Unverified construct proxy, exploratory only
+supplied90	proxy_identity	inconclusive	45	square_blend	Unverified construct proxy, exploratory only
+supplied90	proxy_family	inconclusive	46	square_blend	Unverified construct proxy, exploratory only
+supplied90	proxy_blosum	inconclusive	45	square_blend	Unverified construct proxy, exploratory only
+supplied90	proxy_empirical	inconclusive	45	square_blend	Unverified construct proxy, exploratory only
+supplied90	proxy_positive_only	inconclusive	45	square_blend	Unverified construct proxy, exploratory only
+supplied90	pocket_onehot	blocked		square_blend	No verified construct with eligible pocket
+morgan90	krr_square	rejected	40	square_blend	Control only, no promotion rule
+morgan90	marginal	rejected	37	square_blend	Control only, no promotion rule
+morgan90	greedy	rejected	35	marginal,square_blend	Require +7 and positive macro vs both, no union loss
+morgan90	empirical_all	rejected	43	square_blend	Control only, no promotion rule
+morgan90	proxy_onehot	inconclusive	43	square_blend,proxy_family,permutation95	Unverified proxy. Net +2 vs required +7, family 44, permutation q95 43, union 89/366 vs 91.
+morgan90	proxy_mask	inconclusive	42	square_blend	Unverified construct proxy, exploratory only
+morgan90	proxy_identity	inconclusive	43	square_blend	Unverified construct proxy, exploratory only
+morgan90	proxy_family	inconclusive	44	square_blend	Unverified construct proxy, exploratory only
+morgan90	proxy_blosum	inconclusive	42	square_blend	Unverified construct proxy, exploratory only
+morgan90	proxy_empirical	inconclusive	43	square_blend	Unverified construct proxy, exploratory only
+morgan90	proxy_positive_only	inconclusive	43	square_blend	Unverified construct proxy, exploratory only
+morgan90	pocket_onehot	blocked		square_blend	No verified construct with eligible pocket
+both	esm	blocked		square_blend	Verified mask 0/192, initial 0/6. Need 96 and 5.
+both	gnn	blocked		square_blend	S1 contains names only. No verified 92-drug structure crosswalk.

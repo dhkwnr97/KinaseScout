@@ -1,5 +1,15 @@
 # Evidence and statistical methods
 
+## v0.3 development decision
+
+The [development experiment](v0.3/RESULTS.md) reproduces the [locked mathematical design](v0.3/02_Mathematical_design.md). The response is the indicator of one or more additional hits per compound. On 323 complete cases the denominator includes 210 compounds without an available hit. Bootstrap intervals resample entire author series. They quantify variation in fixed paired predictions and omit model-selection and retraining uncertainty.
+
+Training-only frequencies determine the first five assays. The scorer receives only those query fractions, the training data and chemical similarities. Inner predictions exclude the entire inner series, including when all similarities vanish. The empirical covariance uses centered squared-activity errors. The correction solves a regularized system on observed, mapped indices. It clips only the corrected chemical component, then averages it with the original co-hit term. Unmapped candidates retain their original scores. Exactly matched masks isolate representation-specific effects. The extra all-target empirical control has broader coverage.
+
+The kernel ridge control orders the direct prediction of squared activity. For the two scenario-weighted selectors the initial marginal is identical. Greedy coverage removes already covered training rows after each selection. Its submodular guarantee applies to this finite training objective. Actual held-out yield fell. Operational runs preserve the connected-component exclusion rule and prior abstentions. The release includes no approved candidate bundle. Explicit policy requests bind to the snapshot ID.
+
+## Earlier versions
+
 In [v0.2.0](v0.2/README.md), PKIS1 uses square_blend. Square each training inhibition fraction before averaging over the same neighbors, then average that score with co-hit. The binary toy and historical pilot retain their earlier policies. The original benchmark tables below describe v0.1.
 
 ## What decision does this support?

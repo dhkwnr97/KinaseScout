@@ -1,0 +1,117 @@
+split	policy	n	eligible	success	positive_tests	net	wins	losses	fallbacks
+mg60	blend	366	133	70	147	-20			0
+mg60	empirical_all	366	133	88	155	-2			0
+mg60	krr_square	366	133	93	163	3			0
+mg60	square_blend	366	133	90	157	0			0
+morgan80	blend	323	186	93	137	-10			0
+morgan80	empirical_all	323	186	110	179	7			0
+morgan80	greedy	323	186	67	79	-36			0
+morgan80	krr_square	323	186	98	163	-5			0
+morgan80	marginal	323	186	67	108	-36			0
+morgan80	proxy_blosum	323	186	109	174	6			0
+morgan80	proxy_empirical	323	186	110	178	7			0
+morgan80	proxy_family	323	186	108	178	5			0
+morgan80	proxy_identity	323	186	108	170	5			0
+morgan80	proxy_mask	323	186	111	174	8			0
+morgan80	proxy_onehot	323	186	108	174	5			0
+morgan80	proxy_positive_only	323	186	107	172	4			263
+morgan80	square_blend	323	186	103	164	0			0
+morgan90	blend	323	113	31	45	-10	7	17	0
+morgan90	empirical_all	323	113	43	55	2	2	0	0
+morgan90	greedy	323	113	35	38	-6	11	17	0
+morgan90	krr_square	323	113	40	52	-1	5	6	0
+morgan90	marginal	323	113	37	46	-4	11	15	0
+morgan90	proxy_blosum	323	113	42	53	1	2	1	0
+morgan90	proxy_empirical	323	113	43	54	2	2	0	0
+morgan90	proxy_family	323	113	44	55	3	3	0	0
+morgan90	proxy_identity	323	113	43	54	2	2	0	0
+morgan90	proxy_mask	323	113	42	53	1	2	1	0
+morgan90	proxy_onehot	323	113	43	55	2	2	0	0
+morgan90	proxy_positive_only	323	113	43	54	2	2	0	281
+morgan90	square_blend	323	113	41	52	0	0	0	0
+morgan95	blend	323	62	20	20	7			0
+morgan95	empirical_all	323	62	15	17	2			0
+morgan95	greedy	323	62	22	22	9			0
+morgan95	krr_square	323	62	15	16	2			0
+morgan95	marginal	323	62	23	23	10			0
+morgan95	proxy_blosum	323	62	14	16	1			0
+morgan95	proxy_empirical	323	62	15	17	2			0
+morgan95	proxy_family	323	62	14	16	1			0
+morgan95	proxy_identity	323	62	14	15	1			0
+morgan95	proxy_mask	323	62	14	15	1			0
+morgan95	proxy_onehot	323	62	14	16	1			0
+morgan95	proxy_positive_only	323	62	13	14	0			304
+morgan95	square_blend	323	62	13	14	0			0
+sup50	blend	366	133	48	69	-17			0
+sup50	empirical_all	366	133	65	88	0			0
+sup50	krr_square	366	133	63	83	-2			0
+sup50	square_blend	366	133	65	85	0			0
+sup60	blend	366	131	70	149	-20			0
+sup60	empirical_all	366	131	89	161	-1			0
+sup60	krr_square	366	131	85	158	-5			0
+sup60	square_blend	366	131	90	161	0			0
+supplied80	blend	323	186	90	135	-9			0
+supplied80	empirical_all	323	186	104	168	5			0
+supplied80	greedy	323	186	67	80	-32			0
+supplied80	krr_square	323	186	97	161	-2			0
+supplied80	marginal	323	186	66	103	-33			0
+supplied80	proxy_blosum	323	186	104	166	5			0
+supplied80	proxy_empirical	323	186	104	168	5			0
+supplied80	proxy_family	323	186	100	165	1			0
+supplied80	proxy_identity	323	186	103	163	4			0
+supplied80	proxy_mask	323	186	103	164	4			0
+supplied80	proxy_onehot	323	186	102	165	3			0
+supplied80	proxy_positive_only	323	186	102	161	3			263
+supplied80	square_blend	323	186	99	155	0			0
+supplied90	blend	323	113	32	47	-11	4	15	0
+supplied90	empirical_all	323	113	45	58	2	2	0	0
+supplied90	greedy	323	113	34	38	-9	10	19	0
+supplied90	krr_square	323	113	39	56	-4	4	8	0
+supplied90	marginal	323	113	35	44	-8	10	18	0
+supplied90	proxy_blosum	323	113	45	58	2	3	1	0
+supplied90	proxy_empirical	323	113	45	58	2	2	0	0
+supplied90	proxy_family	323	113	46	58	3	3	0	0
+supplied90	proxy_identity	323	113	45	58	2	2	0	0
+supplied90	proxy_mask	323	113	44	57	1	2	1	0
+supplied90	proxy_onehot	323	113	46	59	3	3	0	0
+supplied90	proxy_positive_only	323	113	45	57	2	2	0	281
+supplied90	square_blend	323	113	43	55	0	0	0	0
+supplied95	blend	323	62	18	18	4			0
+supplied95	empirical_all	323	62	15	16	1			0
+supplied95	greedy	323	62	21	21	7			0
+supplied95	krr_square	323	62	16	19	2			0
+supplied95	marginal	323	62	23	23	9			0
+supplied95	proxy_blosum	323	62	15	16	1			0
+supplied95	proxy_empirical	323	62	15	16	1			0
+supplied95	proxy_family	323	62	16	18	2			0
+supplied95	proxy_identity	323	62	16	17	2			0
+supplied95	proxy_mask	323	62	15	16	1			0
+supplied95	proxy_onehot	323	62	15	16	1			0
+supplied95	proxy_positive_only	323	62	14	15	0			304
+supplied95	square_blend	323	62	14	15	0			0
+union60	blend	366	133	71	148	-20			0
+union60	empirical_all	366	133	89	154	-2			0
+union60	greedy	366	133	58	65	-33			0
+union60	krr_square	366	133	92	160	1			0
+union60	marginal	366	133	71	128	-20			0
+union60	proxy_blosum	366	133	89	156	-2			0
+union60	proxy_empirical	366	133	89	155	-2			0
+union60	proxy_family	366	133	88	153	-3			0
+union60	proxy_identity	366	133	89	153	-2			0
+union60	proxy_mask	366	133	89	156	-2			0
+union60	proxy_onehot	366	133	89	155	-2			0
+union60	proxy_positive_only	366	133	88	156	-3			319
+union60	square_blend	366	133	91	157	0			0
+union60_complete	blend	323	111	56	109	-17			0
+union60_complete	empirical_all	323	111	73	122	0			0
+union60_complete	greedy	323	111	48	56	-25			0
+union60_complete	krr_square	323	111	69	119	-4			0
+union60_complete	marginal	323	111	53	96	-20			0
+union60_complete	proxy_blosum	323	111	74	124	1			0
+union60_complete	proxy_empirical	323	111	73	122	0			0
+union60_complete	proxy_family	323	111	72	123	-1			0
+union60_complete	proxy_identity	323	111	73	122	0			0
+union60_complete	proxy_mask	323	111	74	124	1			0
+union60_complete	proxy_onehot	323	111	73	123	0			0
+union60_complete	proxy_positive_only	323	111	72	123	-1			279
+union60_complete	square_blend	323	111	73	123	0			0

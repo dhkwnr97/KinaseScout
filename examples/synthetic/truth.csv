@@ -1,0 +1,7 @@
+compound_id,assay_id,inhibition_pct,source_id
+demo,A3,90,eval
+demo,A4,30,eval
+demo,A5,20,eval
+demo,A6,40,eval
+demo,A7,80,eval
+demo,A8,95,eval

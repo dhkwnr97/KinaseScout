@@ -1,6 +1,8 @@
 """Optional, session-scoped Model Context Protocol tools."""
 
 import csv
+import re
+import uuid
 from pathlib import Path, PureWindowsPath
 
 from . import service
@@ -17,7 +19,7 @@ def resolve_case(root: Path, name: str) -> Path:
     return folder
 
 
-def serve(root: Path, out: Path, panel: Panel) -> None:
+def serve(root: Path, out: Path, panel: Panel, annotations: bool = False) -> None:
     try:
         from mcp.server.fastmcp import FastMCP
     except ImportError as err:
@@ -96,4 +98,48 @@ def serve(root: Path, out: Path, panel: Panel) -> None:
             "warnings": result["warnings"],
         }
 
+    if annotations:
+        registry = register(root)
+
+        @server.tool()
+        def explain_sites(run_id: str, dataset_id: str) -> dict[str, object]:
+            """Use one pre-registered annotation ID with a frozen run. No paths or URLs."""
+            from .afk import explain
+
+            lookup(run_id)
+            if dataset_id not in registry or out.resolve() != out:
+                raise ValueError("Unknown dataset or changed output root")
+            paths = registry[dataset_id]
+            if register(root).get(dataset_id) != paths:
+                raise ValueError("Annotation path changed")
+            folder = out / run_id
+            if folder.resolve() != folder or any(
+                (folder / n).resolve().parent != folder
+                for n in ("run.json", "run.sha256", "ranking.csv", "report.html")
+            ):
+                raise ValueError("Invalid run path")
+            dest = out / ("explain-" + uuid.uuid4().hex)
+            result = explain(folder, paths[0], paths[1], dest, paths[2])
+            return dict(
+                run_id=run_id,
+                report=dest.name + "/report.html",
+                status=result["status"],
+                matched=sum(r["status"] == "matched" for r in result["results"]),
+                notice=result["notice"],
+            )
+
     server.run(transport="stdio")
+
+
+def register(root):
+    folder = root / "_annotations"
+    if not folder.is_dir() or folder.resolve() != folder:
+        return {}
+    entries = {}
+    for d in folder.iterdir():
+        if not re.fullmatch("[A-Za-z0-9_-]{1,64}", d.name) or d.resolve() != d or not d.is_dir():
+            continue
+        paths = [d / n for n in ("sites.csv", "afk.csv", "kinases.csv")]
+        if all(p.is_file() and p.resolve() == p and p.stat().st_size <= 20_000_000 for p in paths):
+            entries[d.name] = paths
+    return entries

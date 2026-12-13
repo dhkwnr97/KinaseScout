@@ -4,7 +4,7 @@ build-backend = "uv_build"
 
 [project]
 name = "kinasescout"
-version = "0.2.0"
+version = "0.3.0"
 description = "Rank follow-up kinase assays using chemical similarity and observed inhibition."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -25,10 +25,14 @@ Repository = "https://github.com/dhkwnr97/KinaseScout"
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.11"]
-audit = ["openpyxl>=3.1", "pyarrow>=17"]
+audit = [
+    "biopython>=1.84",
+    "openpyxl>=3.1",
+    "pyarrow>=17",
+]
 
 [tool.uv.build-backend]
-source-include = ["tests/*.py", "skills/kinasescout/SKILL.md", "docs/methods.md", "docs/connector.md"]
+source-include = ["examples/synthetic/*.csv", "CHANGELOG.md", "tests/*.py", "skills/kinasescout/SKILL.md", "docs/methods.md", "docs/connector.md", "docs/v0.3/protocol.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

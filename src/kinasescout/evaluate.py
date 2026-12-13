@@ -7,7 +7,7 @@ from .case import percent, records
 from .reference import digest
 
 
-def evaluate(folder: Path, truth: Path) -> dict:
+def frozen_run(folder: Path) -> dict:
     payload = (folder / "run.json").read_bytes()
     if (folder / "run.sha256").read_text().strip() != digest(payload) + "  run.json":
         raise ValueError("Run receipt mismatch.")
@@ -15,6 +15,11 @@ def evaluate(folder: Path, truth: Path) -> dict:
     for name in ("ranking.csv", "report.html"):
         if digest((folder / name).read_bytes()) != run["files"][name]:
             raise ValueError("Frozen output checksum mismatch.")
+    return run
+
+
+def evaluate(folder: Path, truth: Path) -> dict:
+    run = frozen_run(folder)
     data = truth.read_bytes()
     rows = records(
         data.decode("utf-8-sig"),
