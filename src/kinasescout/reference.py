@@ -30,6 +30,7 @@ class Panel:
     similarity: np.ndarray
     hashes: dict[str, str]
     structures: dict[str, str] | None = None
+    activity: np.ndarray | None = None
 
 
 def digest(data: bytes) -> str:
@@ -116,6 +117,7 @@ def load(folder: Path) -> Panel:
         similarities(files[DISTANCE], ids),
         {k: HASHES[k] for k in keys},
         chemicals,
+        values,
     )
 
 

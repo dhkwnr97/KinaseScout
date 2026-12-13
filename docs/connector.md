@@ -4,11 +4,11 @@ KinaseScout runs over standard input and output (stdio). It reads four named fil
 
 ## Install and check the executable
 
-Install the release wheel with both optional extras in a dedicated environment. These Windows PowerShell commands use the active Python 3.11+ installation.
+From the v0.2.0 source directory, install KinaseScout with both optional extras in a dedicated environment. These Windows PowerShell commands use the active Python 3.11+ installation.
 
 ```powershell
 python -m venv .ks
-.\.ks\Scripts\python.exe -m pip install "kinasescout[chem,mcp] @ https://github.com/dhkwnr97/KinaseScout/releases/download/v0.1.0/kinasescout-0.1.0-py3-none-any.whl"
+.\.ks\Scripts\python.exe -m pip install ".[chem,mcp]"
 .\.ks\Scripts\kinasescout.exe init --toy --input cases/demo
 (Resolve-Path .\.ks\Scripts\kinasescout.exe).Path
 ```

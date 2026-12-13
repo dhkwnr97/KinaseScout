@@ -60,7 +60,8 @@ def serve(root: Path, out: Path, panel: Panel) -> None:
         return {
             "run_id": result["run_id"],
             "status": result["status"],
-            "selected": result["selected"]["blend"],
+            "default_policy": result["default_policy"],
+            "selected": result["selected"][result["default_policy"]],
             "warnings": result["warnings"],
             "evidence_ids": list(result["evidence"]),
             "observed_performance": None,

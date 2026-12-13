@@ -114,3 +114,37 @@ def test_fixed_panel_simulation_keeps_negative_queries_and_masks_five_assays():
 def test_fixed_benchmark_exposes_discordant_cases():
     result = benchmark.fixed_panel(reference.toy())
     assert result["better_worse_tied"] == [0, 0, result["eligible"]]
+
+
+@pytest.mark.skipif(not RAW.exists(), reason="Local PKIS1 files are optional.")
+@pytest.mark.parametrize(
+    "options,eligible,old,new",
+    [
+        ({}, 131, 70, 90),
+        ({"rebuild": True}, 133, 70, 90),
+        ({"threshold": 0.5}, 133, 48, 65),
+        ({"union": True}, 133, 71, 91),
+    ],
+)
+def test_release_splits(options, eligible, old, new):
+    if "union" in options or "rebuild" in options:
+        pytest.importorskip("rdkit")
+    result = benchmark.fixed_panel(reference.load(RAW), **options)
+    assert result["eligible"] == eligible
+    assert result["success"]["blend"] == old
+    assert result["success"]["square_blend"] == new
+    assert result["hit_at_5"]["square_blend"] == pytest.approx(new / eligible)
+    if not options:
+        pair = result["square_blend_vs_blend"]
+        assert [pair[k] for k in ("wins", "losses", "ties")] == [26, 6, 334]
+        assert pair["yield_ci95"] == pytest.approx([0.01975, 0.09063], abs=0.00001)
+
+
+def test_square_uses_fraction_before_averaging():
+    a = np.array([[0.1, 0.8], [0.9, 0.4]])
+    args = (a >= 0.9, np.array([0.6, 0.2]), {0: False}, [1], ["A", "B"], 1)
+    result = policies.rank(*args, activity=a)
+    assert result.scores["square"][1] == pytest.approx(0.52)
+    assert result.scores["square_blend"][1] == pytest.approx(0.26)
+    with pytest.raises(ValueError):
+        policies.rank(*args, activity=a[::-1])

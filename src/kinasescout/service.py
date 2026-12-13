@@ -52,6 +52,7 @@ def _prepare(folder: Path, panel: Panel) -> tuple[Case, np.ndarray, np.ndarray, 
     summary = {
         "input_id": case.input_id,
         "reference": panel.version,
+        "default_policy": "square_blend" if panel.activity is not None else "blend",
         "representation": representation,
         "concentration_uM": 1,
         "cutoff_pct": 90,
@@ -80,9 +81,19 @@ def run(folder: Path, panel: Panel, out: Path, *, expected_id: str | None = None
     candidates = [lookup[k] for k in case.candidates]
     budget = case.budget if summary["status"] in ("ok", "insufficient_candidates") else 0
     selected = {name: [] for name in ("prevalence", "neighbor", "cohit", "blend", "coverage")}
+    if panel.activity is not None:
+        selected.update(square=[], square_blend=[])
     rows = []
     if budget:
-        ranked = rank(panel.hits[train], weights, observed, candidates, panel.assays, budget)
+        ranked = rank(
+            panel.hits[train],
+            weights,
+            observed,
+            candidates,
+            panel.assays,
+            budget,
+            activity=None if panel.activity is None else panel.activity[train],
+        )
         for method, indices in ranked.orders.items():
             for position, j in enumerate(indices, 1):
                 key = panel.assays[j]
@@ -118,7 +129,7 @@ def run(folder: Path, panel: Panel, out: Path, *, expected_id: str | None = None
             "candidates": case.candidates,
             "excluded": case.excluded,
             "selected": selected,
-            "selected_count": len(selected["blend"]),
+            "selected_count": len(selected[summary["default_policy"]]),
             "observed_performance": None,
             "probability": None,
             "evidence": {

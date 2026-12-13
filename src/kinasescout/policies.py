@@ -36,6 +36,7 @@ def rank(
     assays: list[str],
     budget: int,
     *,
+    activity: np.ndarray | None = None,
     pilot: bool = False,
 ) -> Ranking:
     """Score only from training labels and explicitly disclosed query values.
@@ -61,6 +62,23 @@ def rank(
     cohit = np.mean(conditional, axis=0) if conditional else p
     blend = (neighbor + cohit) / 2
     scores = {"prevalence": p, "neighbor": neighbor, "cohit": cohit, "blend": blend}
+    if activity is not None:
+        if (
+            activity.shape != hits.shape
+            or not np.isfinite(activity).all()
+            or (activity < 0).any()
+            or (activity > 1).any()
+            or not np.array_equal(activity >= 0.90, hits)
+        ):
+            raise ValueError("Expected aligned inhibition fractions and 90% hit labels.")
+        squared = activity**2
+        square = (
+            np.average(squared[nearest], axis=0, weights=similarity[nearest])
+            if len(nearest)
+            else squared.mean(axis=0)
+        )
+        scores["square"] = square
+        scores["square_blend"] = (square + cohit) / 2
     allowed = np.zeros(len(p), bool)
     allowed[candidates] = True
     tie = np.arange(len(p)) if pilot else np.asarray(assays)

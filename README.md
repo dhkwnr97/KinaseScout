@@ -1,17 +1,17 @@
 # KinaseScout
 
-**Choose up to five unmeasured kinase assays for one compound.** KinaseScout combines chemical similarity and existing inhibition measurements, excludes unavailable and previously measured assays, and compares five ways to spend a fixed assay budget.
+**Choose up to five unmeasured kinase assays for one compound.** KinaseScout combines chemical similarity and existing inhibition measurements, excludes unavailable and previously measured assays, and compares multiple ways to spend a fixed assay budget.
 
-[Install the preview](https://github.com/dhkwnr97/KinaseScout/releases/tag/v0.1.0) · [Use a local assistant](docs/connector.md) · [Read the evidence](docs/methods.md)
+[v0.2.0 results](docs/v0.2/README.md) · [Use a local assistant](docs/connector.md) · [Read the evidence](docs/methods.md)
 
 This research preview supports compatible 1 µM enzyme activity assays from a 192-column PKIS1 reference. The default cutoff is 90% inhibition. A high score suggests a follow-up measurement. It cannot establish binding affinity, cellular effects, selectivity or clinical safety.
 
 ## Try it with fictional data
 
-Use Python 3.11 or later in a virtual environment. The wheel runs on a CPU. The example needs no account, API key or reference download.
+Run from the v0.2.0 source directory. Use Python 3.11 or later in a virtual environment. The wheel runs on a CPU. The example needs no account, API key or reference download.
 
 ```sh
-python -m pip install https://github.com/dhkwnr97/KinaseScout/releases/download/v0.1.0/kinasescout-0.1.0-py3-none-any.whl
+python -m pip install .
 kinasescout init --toy --input cases/demo
 kinasescout inspect --toy --input cases/demo
 kinasescout run --toy --input cases/demo --out runs
@@ -37,7 +37,7 @@ The example ID selects a reference structure. KinaseScout withholds the query an
 For a new compound, install the optional chemistry dependency and create a fresh folder. The simple SMILES below illustrates the syntax only. Use a molecular structure appropriate to your project.
 
 ```sh
-python -m pip install "kinasescout[chem] @ https://github.com/dhkwnr97/KinaseScout/releases/download/v0.1.0/kinasescout-0.1.0-py3-none-any.whl"
+python -m pip install ".[chem]"
 kinasescout init --reference reference --smiles "CC(=O)Nc1ccc(O)cc1" --input cases/new
 kinasescout inspect --reference reference --input cases/new
 ```
@@ -67,7 +67,7 @@ Use a single source ID for technical replicates within an assay and a distinct I
 
 ## Read or evaluate a run
 
-Each run creates a separate directory. The HTML report explains exclusions and policy overlap. `ranking.csv` contains the selected rows for each policy. Use the **blend** rows for the default batch. `run.json` includes the candidate set, observations, warnings, version information and hashes. `run.sha256` detects accidental changes to that manifest. Keep these files private.
+Each run creates a separate directory. The HTML report explains exclusions and policy overlap. `ranking.csv` contains the selected rows for each policy. Use the policy named by `default_policy` in run.json. PKIS1 uses **square_blend**, while the binary toy retains **blend**. `run.json` includes the candidate set, observations, warnings, version information and hashes. `run.sha256` detects accidental changes to that manifest. Keep these files private.
 
 To check a completed experiment, create a separate CSV with exactly `compound_id,assay_id,inhibition_pct,source_id`. Use one validated value per remaining candidate under the same assay conditions. Replace `RUN_ID` with the printed ID.
 
@@ -85,7 +85,7 @@ kinasescout benchmark --reference reference --scenario fixed
 kinasescout benchmark --reference reference --scenario fixed-morgan
 ```
 
-The last command requires the chemistry extra. In the historical replay, the blend reached 72.33% Hit@5 after disclosing a known positive for each of 77 multi-hit compounds at a 0.60 similarity split. With five assays chosen from training frequencies instead, the blend found an additional positive for **70 of 366** compounds. Those experiments answer different questions. See the [full denominators, uncertainty and sensitivity analysis](docs/methods.md). Independent validation remains open.
+The last command requires the chemistry extra. In the historical replay, the blend reached 72.33% Hit@5 after disclosing a known positive for each of 77 multi-hit compounds at a 0.60 similarity split. With five assays chosen from training frequencies instead, the blend found an additional positive for **70 of 366** compounds. Under the same fixed-panel protocol, **square_blend found 90 of 366** (68.70% of 131 eligible compounds). The historical replay answers a different question. See the [full denominators, uncertainty and sensitivity analysis](docs/methods.md). Independent validation remains open.
 
 ## Develop locally
 

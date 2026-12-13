@@ -29,4 +29,4 @@ jobs:
       - run: uv run --no-sync kinasescout fetch --dest data/raw/informers-1.0.2/data
       - run: uv run --no-sync pytest -q -rs
       - run: uv build
-      - run: uvx --from ./dist/kinasescout-0.1.0-py3-none-any.whl kinasescout --version
+      - run: uvx --from ./dist/kinasescout-0.2.0-py3-none-any.whl kinasescout --version

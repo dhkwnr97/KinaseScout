@@ -9,17 +9,20 @@ from .policies import components, rank
 from .reference import Panel
 
 
-def fixed_panel(panel: Panel, *, rebuild: bool = False) -> dict:
+def fixed_panel(
+    panel: Panel, *, rebuild: bool = False, threshold: float = 0.60, union: bool = False
+) -> dict:
     """Reveal five assays chosen using training rows alone, then choose five more."""
     matrix = panel.similarity
     representation = "Supplied similarities"
-    if rebuild:
+    if rebuild or union:
         from .chemistry import morgan
 
         if not panel.structures:
             raise ValueError("The Morgan simulation requires the pinned structures.")
         matrix, _, representation = morgan(panel, panel.structures[panel.compounds[0]])
-    group = components(matrix, 0.60)
+    split_matrix = np.maximum(matrix, panel.similarity) if union else matrix
+    group = components(split_matrix, threshold)
     z = np.zeros(len(group), bool)
     found = defaultdict(list)
     for i in range(len(group)):
@@ -31,7 +34,13 @@ def fixed_panel(panel: Panel, *, rebuild: bool = False) -> dict:
         candidates = order[5:].tolist()
         weights = matrix[i, train]
         estimate = rank(
-            training, weights, observed, candidates, panel.assays, 5 if weights.any() else 0
+            training,
+            weights,
+            observed,
+            candidates,
+            panel.assays,
+            5 if weights.any() else 0,
+            activity=None if panel.activity is None else panel.activity[train],
         )
         truth = panel.hits[i]
         positives = int(truth[candidates].sum())
@@ -40,12 +49,25 @@ def fixed_panel(panel: Panel, *, rebuild: bool = False) -> dict:
             found[name].append(float(truth[indices].any()))
         found["random"].append(random_hit(len(candidates), positives, 5))
     delta = np.subtract(found["blend"], found["neighbor"])[z]
+    comparison = {}
+    if "square_blend" in found:
+        diff = np.subtract(found["square_blend"], found["blend"])
+        comparison["square_blend_vs_blend"] = {
+            "yield_difference": float(diff.mean()),
+            "yield_ci95": interval(diff, group) if len(np.unique(group)) >= 2 else None,
+            "wins": int((diff > 0).sum()),
+            "losses": int((diff < 0).sum()),
+            "ties": int((diff == 0).sum()),
+        }
     eligible_groups = len(np.unique(group[z]))
     return {
         "protocol": "training-top-five",
         "representation": representation,
         "sha256": panel.hashes,
-        "threshold": 0.60,
+        "threshold": threshold,
+        "union_split": union,
+        "success": {k: int(sum(v)) for k, v in found.items() if k != "random"},
+        **comparison,
         "compounds": len(z),
         "eligible": int(z.sum()),
         "groups": len(np.unique(group)),

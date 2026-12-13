@@ -1,5 +1,7 @@
 /data/
 /tmp/
+/docs/tmp/
+/ref_gitrepos/
 /docs/*_v1.md
 /runs/
 /cases/

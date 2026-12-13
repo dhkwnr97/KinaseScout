@@ -1,0 +1,71 @@
+{
+  "python": "3.13.18",
+  "rdkit": "2026.09.3",
+  "numpy": "2.5.5",
+  "hashes": {
+    "pkis1.csv": "ce40626a04fc6f957a4b00d0d82874af5bbeae35d3c5ec7b4de91b6deae6a859",
+    "compounds/pkis1_jaccard_distmat_ecfp4.csv": "6db7116adb27ad3d30e3b79fd453f847bf224cd5356c9ccda27fe6f47664aa63",
+    "compounds/pkis1_uniq_tested.can": "76ab894b8063c77d9fe57f9a6f7241cd9b41ae0a1830c51991b57b71019c88a9"
+  },
+  "seed": 20261212,
+  "shape": [
+    366,
+    192
+  ],
+  "zeros": 10475,
+  "ones": 35,
+  "splits": {
+    "sup60": {
+      "groups": 126,
+      "largest": 24,
+      "max_cross_supplied": 0.5970149253729999,
+      "max_cross_morgan": 0.6607142857142857,
+      "sum_union_blend_square": 3117,
+      "sum_union_blend_mix": 3009
+    },
+    "mg60": {
+      "groups": 129,
+      "largest": 24,
+      "max_cross_supplied": 0.770833333333,
+      "max_cross_morgan": 0.5967741935483871,
+      "sum_union_blend_square": 3149,
+      "sum_union_blend_mix": 3043
+    },
+    "sup50": {
+      "groups": 67,
+      "largest": 52,
+      "max_cross_supplied": 0.493333333333,
+      "max_cross_morgan": 0.5,
+      "sum_union_blend_square": 3052,
+      "sum_union_blend_mix": 2949
+    },
+    "union60": {
+      "groups": 118,
+      "largest": 24,
+      "max_cross_supplied": 0.5970149253729999,
+      "max_cross_morgan": 0.5957446808510638,
+      "sum_union_blend_square": 3125,
+      "sum_union_blend_mix": 3011
+    },
+    "murcko": {
+      "groups": 192,
+      "largest": 16,
+      "max_cross_supplied": 0.962962962963,
+      "max_cross_morgan": 1.0,
+      "sum_union_blend_square": 3073,
+      "sum_union_blend_mix": 2982
+    }
+  },
+  "spectrum": {
+    "activity": {
+      "top10": 0.7463910087041996,
+      "rank80": 14,
+      "participation": 8.231371565976408
+    },
+    "binary": {
+      "top10": 0.6194626128556905,
+      "rank80": 20,
+      "participation": 17.576481003276427
+    }
+  }
+}

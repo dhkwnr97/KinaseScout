@@ -1,5 +1,7 @@
 # Evidence and statistical methods
 
+In [v0.2.0](v0.2/README.md), PKIS1 uses square_blend. Square each training inhibition fraction before averaging over the same neighbors, then average that score with co-hit. The binary toy and historical pilot retain their earlier policies. The original benchmark tables below describe v0.1.
+
 ## What decision does this support?
 
 A researcher with limited assay capacity wants to detect at least one additional high-inhibition result among the eligible assays. Select a single batch before revealing further outcomes. This differs from estimating total selectivity with a [fixed mini-panel](https://pubmed.ncbi.nlm.nih.gov/29792797/) or selecting compounds for a new target in the [informer study](https://doi.org/10.1371/journal.pcbi.1006813). The contribution here is an auditable comparison of these batch decisions under chemical group holdout. No new ranking algorithm or clinical benefit is claimed.
@@ -32,7 +34,7 @@ $$
 q_{aj}^{\mathrm{co}}=\frac{c_{aj}+p_j}{n_a+1}.
 $$
 
-When no positive is disclosed, co-hit uses prevalence. The default blend is the arithmetic mean of neighbor and co-hit. Negative observations remove candidates but do not otherwise modify the blend. The independent coverage comparator uses both signs. For a training profile, let $d_r$ denote its fraction of disagreements with the observed binary labels, or zero for an empty observation set. Normalize $s_r\exp(-2d_r)$ over all training profiles to obtain weights $w_r$. Starting with the empty set, add the assay giving the largest increase in
+When no positive is disclosed, co-hit uses prevalence. The legacy binary blend is the arithmetic mean of neighbor and co-hit. Negative observations remove candidates but do not otherwise modify the blend. The independent coverage comparator uses both signs. For a training profile, let $d_r$ denote its fraction of disagreements with the observed binary labels, or zero for an empty observation set. Normalize $s_r\exp(-2d_r)$ over all training profiles to obtain weights $w_r$. Starting with the empty set, add the assay giving the largest increase in
 
 $$
 F(S)=\sum_r w_r\,\mathbf{1}\!\left\{\sum_{j\in S}y_{rj}>0\right\}.

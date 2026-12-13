@@ -21,7 +21,11 @@ def parser() -> argparse.ArgumentParser:
     download.add_argument("--dest", type=Path, required=True)
     bench = commands.add_parser("benchmark", help="Replay the held-out PKIS1 pilot.")
     bench.add_argument("--reference", type=Path, required=True)
-    bench.add_argument("--scenario", choices=("pilot", "fixed", "fixed-morgan"), default="pilot")
+    bench.add_argument(
+        "--scenario",
+        choices=("pilot", "fixed", "fixed-morgan", "fixed-strict", "fixed-union"),
+        default="pilot",
+    )
     evaluate_cmd = commands.add_parser(
         "evaluate", help="Check a saved run against a separate truth CSV."
     )
@@ -63,7 +67,12 @@ def dispatch(args):
         panel = reference.load(args.reference)
         if args.scenario == "pilot":
             return pilot(panel)
-        return fixed_panel(panel, rebuild=args.scenario == "fixed-morgan")
+        return fixed_panel(
+            panel,
+            rebuild=args.scenario == "fixed-morgan",
+            threshold=0.50 if args.scenario == "fixed-strict" else 0.60,
+            union=args.scenario == "fixed-union",
+        )
     panel = reference.toy() if args.toy else reference.load(args.reference)
     if args.command == "init":
         service.initialize(args.input, panel, args.reference_id, args.smiles)

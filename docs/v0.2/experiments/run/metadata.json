@@ -1,0 +1,35 @@
+{
+  "sha": "d9eef358396b193834b0c4d48ccd8cadb43697a6458cdcb50415af5a7e4e0b03",
+  "primary": 92,
+  "comma": 38,
+  "s2_rows": 391,
+  "s2_symbol": 390,
+  "s4_headers": 409,
+  "s4_outcomes_read": false,
+  "stages": [
+    {
+      "normalize_symbols": false,
+      "translate_greek": false,
+      "unique_names": 173,
+      "symbol_overlap": 154,
+      "one_to_one": 149,
+      "s4_candidates": 147
+    },
+    {
+      "normalize_symbols": true,
+      "translate_greek": false,
+      "unique_names": 173,
+      "symbol_overlap": 170,
+      "one_to_one": 165,
+      "s4_candidates": 163
+    },
+    {
+      "normalize_symbols": true,
+      "translate_greek": true,
+      "unique_names": 188,
+      "symbol_overlap": 180,
+      "one_to_one": 175,
+      "s4_candidates": 172
+    }
+  ]
+}

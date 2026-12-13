@@ -1,0 +1,20 @@
+{
+  "sha_raw": "d708ed8330bc20426e0a28f1e5b61b4bddc77180aceab263fdc333fb0f97337a",
+  "sha_gz": "81d7f9f82f7ee8e6b0f38dafe523da7254aaabe9449758a056372511d7868ad0",
+  "sha_heatmap": "b3da1e71367f36f1baa9f78bc7a3d88b7a1e3df65bc707877c0e02ca84c007c3",
+  "sha_low": "27bfdb0cd189db06c1d3311ef98b9292bf4bd3e9ccbc4c35add9073c1018fe96",
+  "low_missing": 35,
+  "missing": 44,
+  "missing_rows": 42,
+  "raw_negative": 10363,
+  "raw_zero": 78,
+  "above100": 35,
+  "near90": 116,
+  "uncertain_rows": 1,
+  "disagree_cells": 187,
+  "disagree_hits": 1,
+  "raw_erbb4": 95.37,
+  "processed_erbb4": 47.94,
+  "chemotype_resolved": 366,
+  "chemotype_groups": 31
+}

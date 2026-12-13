@@ -5,10 +5,11 @@ from html import escape
 
 def render(run: dict, rows: list[dict]) -> str:
     scores = {(r["policy"], r["assay_id"]): r["score"] for r in rows}
-    picks = run["selected"]["blend"]
+    policy = run["default_policy"]
+    picks = run["selected"][policy]
     details = ""
     for i, key in enumerate(picks, 1):
-        score = scores["blend", key]
+        score = scores[policy, key]
         details += f'<tr><td>{i}</td><th scope="row">{escape(key)}</th><td><meter min="0" max="1" value="{score}"></meter> {score:.4f}</td></tr>'
     if not picks:
         details = '<tr><td colspan="3">No assays selected. See the decision status above.</td></tr>'
@@ -40,13 +41,13 @@ th,td{{padding:10px 5px;border-bottom:1px solid #d5e3e3}}meter{{accent-color:#02
 <h1>Follow-up assays for {escape(run["compound_id"])}</h1>
 <p>Enzyme activity at 1 µM · Inhibition threshold ≥90% · {run["reference"]}</p>
 <article><small>DECISION · {run["status"]}</small>
-<h2>Blend selected {len(picks)} of {run["budget"]} requested assays</h2>
+<h2>{policy} selected {len(picks)} of {run["budget"]} requested assays</h2>
 <p>{run["observed_count"]} observed · {run["candidate_count"]} candidates · {run["training_count"]} training compounds · Maximum Tanimoto {run["max_similarity"]:.3f}</p>
 <table><thead><tr><th>Rank</th><th>Assay</th><th>Ranking score</th></tr></thead><tbody>{details}</tbody></table>
-<p>The blend gives equal weight to five-neighbor evidence and smoothed co-activity with known positives. With no positive, the latter uses training prevalence.</p>
+<p>The blend gives equal weight to {"squared inhibition" if policy == "square_blend" else "binary hits"} from up to five neighbors and smoothed co-activity with known positives. With no positive, the latter uses training prevalence.</p>
 <p>Scores order tests. Success probabilities and downstream biological effects remain unknown.</p></article>
 <article><h2>How the alternatives compare</h2>
-<table><thead><tr><th>Policy</th><th>In selection order</th><th>Shared with blend</th></tr></thead><tbody>{comparison}</tbody></table>
+<table><thead><tr><th>Policy</th><th>In selection order</th><th>Shared with {policy}</th></tr></thead><tbody>{comparison}</tbody></table>
 <p>Coverage rewards newly captured reference profiles and uses both negative and positive observations.</p></article>
 <article><h2>Evidence and limits</h2><p>{escape(run["representation"])} · Training excludes query-linked groups at similarity ≥0.60.</p>
 <ul>{evidence or "<li>No measurements supplied</li>"}</ul>

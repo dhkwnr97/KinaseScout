@@ -1,0 +1,9 @@
+split,policy,n,eligible,success,win,loss,diff_pp,lo,hi,win_vs_control,loss_vs_control
+complete_case,square_blend,323,110,73,0,0,0.0,0.0,0.0,2,2
+complete_case,hill_control,323,110,73,2,2,0.0,-1.307,1.216,0,0
+complete_case,dose_mix,323,110,67,0,6,-1.858,-3.681,-0.353,0,6
+complete_case,consistency,323,110,74,3,2,0.31,-0.671,1.454,3,2
+chemotype,square_blend,323,113,43,0,0,0.0,0.0,0.0,1,3
+chemotype,hill_control,323,113,45,3,1,0.619,-0.678,2.273,0,0
+chemotype,dose_mix,323,113,41,3,5,-0.619,-2.703,1.325,1,5
+chemotype,consistency,323,113,44,2,1,0.31,-0.746,1.351,2,3
