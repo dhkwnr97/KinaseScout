@@ -1,5 +1,12 @@
 # Change log
 
+## 0.3.1
+
+- Show training hit counts, policy overlap and effective chemical neighbor count in the local report.
+- Return an ordered assay plan through CLI and MCP. Keep simultaneous testing available and explain when a sequential first-hit stop applies.
+- Preserve existing rankings and abstention. Withhold probability estimates after grouped development checks.
+- Add optional SciPy and scikit-learn research dependencies. The base installation still requires only NumPy.
+
 ## 0.3.0
 
 - Add a local marketplace builder for Codex and Claude Code. Keep the five existing MCP tools and opt into registered annotation datasets with `--annotations`.

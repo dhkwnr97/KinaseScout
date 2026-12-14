@@ -28,12 +28,21 @@ def test_recommendations_exclude_primary_known_and_disabled_and_freeze(case, tmp
     assert result["observed_performance"] is None
     assert result["candidates"] == ["A3", "A4", "A5", "A6", "A7", "A8"]
     assert result["training_count"] == 5
+    plan = result["assay_plan"]
+    assert plan["ordered_assays"] == result["selected"]["blend"]
+    assert plan["maximum_tests"] == 5
+    assert plan["stop_at_inhibition_pct"] == 90
+    assert plan["batch_probability"] is None
+    assert 1 <= plan["effective_neighbors"] <= 5
+    assert list(plan["training_hits"]) == plan["ordered_assays"]
+    assert all(0 <= n <= 5 for n in plan["training_hits"].values())
     assert result["selected"]["blend"][0] == "A3"
     for picks in result["selected"].values():
         assert len(set(picks)) == 5
         assert set(picks) <= set(result["candidates"])
     folder = tmp_path / "runs" / result["run_id"]
     assert (folder / "report.html").exists()
+    assert "Training hits" in (folder / "report.html").read_text(encoding="utf-8")
     assert len(list(csv.DictReader((folder / "ranking.csv").open()))) == 25
     (case / "truth.csv").write_text("unreadable and irrelevant")
     result2 = api.run(case, reference.toy(), tmp_path / "runs")
@@ -108,6 +117,9 @@ def test_empty_short_and_abstained_cases(case, tmp_path):
     assert api.run(case, reference.toy(), tmp_path / "runs")["status"] == "insufficient_candidates"
     replace(case / "config.json", "{", '{"min_similarity":0.55,')
     result = api.run(case, reference.toy(), tmp_path / "runs")
+    assert result["assay_plan"]["maximum_tests"] == 0
+    assert result["assay_plan"]["stop_at_inhibition_pct"] is None
+    assert not result["assay_plan"]["training_hits"]
     assert result["status"] == "out_of_domain" and not any(result["selected"].values())
     replace(case / "panel.csv", "true", "false")
     assert api.run(case, reference.toy(), tmp_path / "runs")["status"] == "no_candidates"

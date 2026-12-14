@@ -1,0 +1,3 @@
+# Bayesian study plan, 2026-12-14
+
+Freeze the existing supplied90, morgan90 and union60 reference counts at 43, 41 and 91. Use leave-group-out assessment with four grouped inner folds and fixed penalties. Primary ranking contrast E6 versus E0 and primary probability contrast E6 versus E1 on all undisclosed pairs (Brier). Secondary top-five scores use E0 selections. Compare E8 and E9 against five simultaneous E0 tests at one unit per test, ten per successful case. Preserve all original gates. External sensitivity uses the separate residual-activity panel within source. No transfer claims. Keep individual predictions local.

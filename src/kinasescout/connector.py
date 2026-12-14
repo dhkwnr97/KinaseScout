@@ -64,6 +64,7 @@ def serve(root: Path, out: Path, panel: Panel, annotations: bool = False) -> Non
             "status": result["status"],
             "default_policy": result["default_policy"],
             "selected": result["selected"][result["default_policy"]],
+            "assay_plan": result["assay_plan"],
             "warnings": result["warnings"],
             "evidence_ids": list(result["evidence"]),
             "observed_performance": None,
@@ -95,6 +96,7 @@ def serve(root: Path, out: Path, panel: Panel, annotations: bool = False) -> Non
             "report": f"{run_id}/report.html",
             "ranking": f"{run_id}/ranking.csv",
             "files": result["files"],
+            "assay_plan": result["assay_plan"],
             "warnings": result["warnings"],
         }
 

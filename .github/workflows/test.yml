@@ -28,5 +28,7 @@ jobs:
       - run: uv run --no-sync ruff format --check src tests
       - run: uv run --no-sync kinasescout fetch --dest data/raw/informers-1.0.2/data
       - run: uv run --no-sync pytest -q -rs
+      - if: matrix.os == 'windows-latest'
+        run: uv run --locked --all-extras --group study pytest -q docs/v0.3.1/test_bayes.py
       - run: uv build
-      - run: uvx --from ./dist/kinasescout-0.3.0-py3-none-any.whl kinasescout --version
+      - run: uvx --from ./dist/kinasescout-0.3.1-py3-none-any.whl kinasescout --version

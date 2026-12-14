@@ -44,7 +44,7 @@ Supply the uppercase substrate sequence in the `sequence` column and its SHA-256
 
 ## Install and check the executable
 
-From the v0.3.0 source directory, install KinaseScout with both optional extras in a dedicated environment. These Windows PowerShell commands use the active Python 3.11+ installation.
+From the v0.3.1 source directory, install KinaseScout with both optional extras in a dedicated environment. These Windows PowerShell commands use the active Python 3.11+ installation.
 
 ```powershell
 python -m venv .ks
@@ -101,3 +101,9 @@ The synthetic blend should return A3, A7, A4, A5 and A6. It excludes measured A1
 | `export_report(run_id)` | Paths relative to the output root and file hashes |
 
 IDs are scoped to a server session. Files persist on disk. If an input changes, inspect it again. Use the CLI to diagnose an invalid case. No tool accepts a truth file. A [companion skill](../skills/kinasescout/SKILL.md) describes how to report results and uncertainty. Installing the skill alone does not start the server.
+
+## One-request assay plan
+
+Ask your assistant to “Analyze demo, compare the selected assays with the neighbor method, give me the order and stopping rule for finding one more hit, and link the local report.”
+
+Read `assay_plan` from `run_analysis`. Use `maximum_tests` as a ceiling. If no assays qualify, the ordered list is empty and the stop threshold is null. For a nonempty list, `stop_at_inhibition_pct` applies to valid 1 µM measurements in sequential testing. Existing hits do not count. A simultaneous batch still requires all selected assays. Training counts refer to eligible references. Effective neighbors summarize the concentration of up to five positive similarity weights. Batch probability remains null.

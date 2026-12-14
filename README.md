@@ -2,11 +2,11 @@
 
 **Choose up to five unmeasured kinase assays for one compound.** KinaseScout combines chemical similarity and existing inhibition measurements, excludes unavailable and previously measured assays, and compares multiple ways to spend a fixed assay budget.
 
-[v0.3 validation](docs/v0.3/RESULTS.md) · [Change log](CHANGELOG.md) · [Use a local assistant](docs/connector.md) · [Read the evidence](docs/methods.md)
+[v0.3.1 evidence and decisions](docs/v0.3.1/BAYES_RESULTS.md) · [v0.3 validation](docs/v0.3/RESULTS.md) · [Change log](CHANGELOG.md) · [Use a local assistant](docs/connector.md) · [Read the evidence](docs/methods.md)
 
 This research preview supports compatible 1 µM enzyme activity assays from a 192-column PKIS1 reference. The default cutoff is 90% inhibition. A high score suggests a follow-up measurement. It cannot establish binding affinity, cellular effects, selectivity or clinical safety.
 
-[Download v0.3.0](https://github.com/dhkwnr97/KinaseScout/releases/tag/v0.3.0) · [Install](#install) · [Assistant](#install-a-local-assistant-plugin) · [Toy walkthrough](#try-it-with-fictional-data) · [Your data](#prepare-a-case) · [Scoring](#how-the-ranking-works) · [Benchmarks](#reproduce-the-benchmarks)
+[Releases](https://github.com/dhkwnr97/KinaseScout/releases) · [Install](#install) · [Assistant](#install-a-local-assistant-plugin) · [Toy walkthrough](#try-it-with-fictional-data) · [Your data](#prepare-a-case) · [Scoring](#how-the-ranking-works) · [Benchmarks](#reproduce-the-benchmarks)
 
 ## Which experiment should I run next?
 
@@ -25,7 +25,7 @@ In computer-aided drug design (CADD), use the shortlist during lead profiling. R
 Use Python 3.11+ and a CPU. Extract the release's **Source code (zip)** and open its directory or clone the tag below.
 
 ```sh
-git clone --branch v0.3.0 --depth 1 https://github.com/dhkwnr97/KinaseScout.git
+git clone --branch v0.3.1 --depth 1 https://github.com/dhkwnr97/KinaseScout.git
 cd KinaseScout
 python -m venv .ks
 ```
@@ -37,7 +37,7 @@ python -m pip install ".[chem,mcp]"
 kinasescout --version
 ```
 
-For the toy and reference-ID CLI alone, `python -m pip install .` suffices. The `chem` extra adds RDKit for SMILES. The `mcp` extra supports the Model Context Protocol. For an existing workflow, install the downloaded wheel with `python -m pip install kinasescout-0.3.0-py3-none-any.whl`. Keep the checkout for tutorials.
+For the toy and reference-ID CLI alone, `python -m pip install .` suffices. The `chem` extra adds RDKit for SMILES. The `mcp` extra supports the Model Context Protocol. For an existing workflow, install the downloaded wheel with `python -m pip install kinasescout-0.3.1-py3-none-any.whl`. Keep the checkout for tutorials.
 
 ## Install a local assistant plugin
 
@@ -81,7 +81,7 @@ No challenger qualified. The pocket comparison used provisional accession-level 
 
 ## Try it with fictional data
 
-Run from the v0.3.0 source directory. Use Python 3.11 or later in a virtual environment. The wheel runs on a CPU. The example needs no account, API key or reference download.
+Run from the v0.3.1 source directory. Use Python 3.11 or later in a virtual environment. The wheel runs on a CPU. The example needs no account, API key or reference download.
 
 ```sh
 python -m pip install .
@@ -91,6 +91,8 @@ kinasescout run --toy --input cases/demo --out runs
 ```
 
 Open the `report.html` path printed by the last command. The example has six candidates. The default blend picks **A3, A7, A4, A5 and A6**, in that order. A1 and A2 were measured, A9 is the primary target and A10 is disabled. Run `init` only once per new folder.
+
+Read the ordered plan in the report or in the JSON field `assay_plan`. If you only need one additional hit and can wait for each valid result, stop at the first measurement of at least 90% inhibition at 1 µM. Run all selected assays for a full batch profile. A short or empty list respects the original eligibility checks. Training hits and effective neighbor count describe reference support. They cannot quantify the chance of success.
 
 To use a natural-language assistant, follow the [local MCP setup](docs/connector.md). The same analysis runs through the CLI and the connector.
 

@@ -136,6 +136,19 @@ def run(
                         "reason_code": "marginal_gain" if method == "coverage" else "top_score",
                     }
                 )
+    picks = selected[summary["default_policy"]]
+    nearest = np.sort(weights[weights > 0])[-5:]
+    effective = float(nearest.sum() ** 2 / (nearest @ nearest)) if nearest.size else 0.0
+    summary["assay_plan"] = {
+        "ordered_assays": picks,
+        "maximum_tests": len(picks),
+        "goal": "one_additional_hit",
+        "stop_at_inhibition_pct": 90 if picks else None,
+        "effective_neighbors": effective,
+        "training_count": len(train),
+        "training_hits": {key: int(panel.hits[train, lookup[key]].sum()) for key in picks},
+        "batch_probability": None,
+    }
     run_id = uuid.uuid4().hex
     summary.update(
         {

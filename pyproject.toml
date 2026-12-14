@@ -4,7 +4,7 @@ build-backend = "uv_build"
 
 [project]
 name = "kinasescout"
-version = "0.3.0"
+version = "0.3.1"
 description = "Rank follow-up kinase assays using chemical similarity and observed inhibition."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -30,9 +30,13 @@ audit = [
     "openpyxl>=3.1",
     "pyarrow>=17",
 ]
+study = [
+    "scikit-learn>=1.9.1",
+    "scipy>=1.17.1",
+]
 
 [tool.uv.build-backend]
-source-include = ["examples/synthetic/*.csv", "CHANGELOG.md", "tests/*.py", "skills/kinasescout/SKILL.md", "docs/methods.md", "docs/connector.md", "docs/v0.3/protocol.json"]
+source-include = ["examples/synthetic/*.csv", "CHANGELOG.md", "tests/*.py", "skills/kinasescout/SKILL.md", "docs/methods.md", "docs/connector.md", "docs/v0.3/protocol.json", "docs/v0.3.1/BAYES*.md", "docs/v0.3.1/bayes.py", "docs/v0.3.1/metrics.py", "docs/v0.3.1/predictive.py", "docs/v0.3.1/test_bayes.py", "docs/v0.3.1/bayes*.txt"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

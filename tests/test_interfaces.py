@@ -75,6 +75,8 @@ def test_local_stdio_connector_roundtrip(tmp_path):
 
             scan = await call("inspect_input", relative_dir="case")
             job = await call("run_analysis", input_id=scan["input_id"])
+            assert job["assay_plan"]["ordered_assays"] == job["selected"]
+            assert job["assay_plan"]["batch_probability"] is None
             assert job["selected"] == expected["selected"]["blend"]
             assert job["observed_performance"] is None
             rid = job["run_id"]

@@ -13,6 +13,33 @@ def render(run: dict, rows: list[dict]) -> str:
         details += f'<tr><td>{i}</td><th scope="row">{escape(key)}</th><td><meter min="0" max="1" value="{score}"></meter> {score:.4f}</td></tr>'
     if not picks:
         details = '<tr><td colspan="3">No assays selected. See the decision status above.</td></tr>'
+    context = ""
+    plan = run["assay_plan"]
+    support = plan["training_hits"]
+    if support:
+        items = []
+        for key in picks:
+            others = [escape(k) for k, v in run["selected"].items() if k != policy and key in v]
+            items.append(
+                f"<tr><th>{escape(key)}</th><td>{support[key]} / {run['training_count']}</td>"
+                f"<td>{', '.join(others) or 'None'}</td></tr>"
+            )
+        context = (
+            "<article><h2>Plan for one additional hit</h2>"
+            f"<p>Run at most {len(picks)} assays in the order above. If testing sequentially, "
+            "stop after the first valid result with at least 90% inhibition at 1 µM. "
+            "Resolve invalid results before continuing. For a complete profile, run the full batch. "
+            "Simultaneous testing offers no early stopping savings.</p>"
+            f"<p>Effective chemical neighbors: {plan['effective_neighbors']:.2f} of up to five. "
+            "This measures concentration of similarity weights. It does not estimate success.</p></article>"
+            "<article><h2>Evidence behind each selection</h2>"
+            "<table><thead><tr><th>Assay</th><th>Training hits</th>"
+            "<th>Also selected by</th></tr></thead><tbody>"
+            + "".join(items)
+            + "</tbody></table><p>Counts use the eligible reference compounds at the hit cutoff. "
+            "Sparse evidence warrants caution. Policies share data, so agreement does not "
+            "provide independent confirmation.</p></article>"
+        )
     comparison = ""
     for name, keys in run["selected"].items():
         common = len(set(keys) & set(picks))
@@ -46,7 +73,7 @@ th,td{{padding:10px 5px;border-bottom:1px solid #d5e3e3}}meter{{accent-color:#02
 <table><thead><tr><th>Rank</th><th>Assay</th><th>Ranking score</th></tr></thead><tbody>{details}</tbody></table>
 <p>The blend gives equal weight to {"squared inhibition" if policy == "square_blend" else "binary hits"} from up to five neighbors and smoothed co-activity with known positives. With no positive, the latter uses training prevalence.</p>
 <p>Requested {escape(run["requested_policy"])} · Effective {escape(run["effective_policy"])} · Fallback {escape(run["fallback_reason"] or "none")}</p><p>Scores order tests. Success probabilities and downstream biological effects remain unknown.</p></article>
-<article><h2>How the alternatives compare</h2>
+{context}<article><h2>How the alternatives compare</h2>
 <table><thead><tr><th>Policy</th><th>In selection order</th><th>Shared with {policy}</th></tr></thead><tbody>{comparison}</tbody></table>
 <p>Coverage rewards newly captured reference profiles and uses both negative and positive observations.</p></article>
 <article><h2>Evidence and limits</h2><p>{escape(run["representation"])} · Training excludes query-linked groups at similarity ≥0.60.</p>
