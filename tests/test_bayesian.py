@@ -83,6 +83,15 @@ def test_hierarchy_agrees_with_independent_integration_over_both_axes():
     assert result["p_new_harm"] == pytest.approx(harm / total, abs=2e-6)
 
 
+def test_narrow_heterogeneity_prior_is_resolved_close_to_zero():
+    from kinasescout.research.bayesian import synthesis
+
+    # With identical contrasts the likelihood downweights larger heterogeneity.
+    narrow = synthesis([0.0] * 10, [1e-6] * 10, tau_scale=1e-6)
+    assert 0 < narrow["mean_tau"] < 1e-6 * np.sqrt(2 / np.pi)
+    assert narrow["prediction_interval95"][1] < 3e-6
+
+
 def test_replay_matches_fixed_and_preserves_both_denominators():
     from kinasescout.research.profile_replay import replay
 
@@ -130,6 +139,14 @@ def test_local_panel_rejects_misaligned_inputs_and_missing_values(tmp_path):
     panel, groups = load_panel(tmp_path, "study")
     assert panel.compounds[0] == "00" and len(groups) == 12
     assert len(panel.hashes) == 4
+    low_precision = x.astype(np.float32)
+    low_precision[0, 0] = 0.9
+    low_precision[1, 1] = np.nextafter(np.float32(0.9), np.float32(0))
+    np.save(tmp_path / "study_X.npy", low_precision)
+    panel, _ = load_panel(tmp_path, "study")
+    assert panel.activity[0, 0] == 0.90 and panel.hits[0, 0]
+    assert not panel.hits[1, 1]
+    np.testing.assert_array_equal(panel.hits, panel.activity >= 0.90)
     np.save(tmp_path / "study_X.npy", np.full_like(x, np.nan))
     with pytest.raises(ValueError):
         load_panel(tmp_path, "study")

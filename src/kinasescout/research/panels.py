@@ -39,5 +39,9 @@ def load_panel(folder, name):
     ):
         raise ValueError("Expected aligned, complete fractions and a chemical similarity matrix.")
     hashes = {key: digest(data) for key, data in files.items()}
-    panel = Panel(name, rows, cols, x >= 0.90, s.astype(float), hashes, activity=x.astype(float))
+    activity = x.astype(float)
+    if x.dtype.kind == "f" and x.dtype.itemsize < activity.dtype.itemsize:
+        # Preserve equality at the threshold in the source precision, without a tolerance.
+        activity[x == x.dtype.type(0.90)] = 0.90
+    panel = Panel(name, rows, cols, activity >= 0.90, s.astype(float), hashes, activity=activity)
     return panel, groups

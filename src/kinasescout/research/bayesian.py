@@ -82,7 +82,19 @@ def synthesis(effects, standard_errors, *, tau_scale=0.10):
     ):
         raise ValueError("Supply at least two panel contrasts in [-1, 1] and finite positive SEs.")
     nodes, weights = roots_legendre(256)
-    tau = 0.5 * (nodes + 1) * max(2, 10 * tau_scale)
+    upper = max(2, 10 * tau_scale)
+    resolution = min(tau_scale, float(s.min()))
+    if resolution < 1e-12:
+        raise ValueError("Panel SEs and prior scale must be at least 1e-12.")
+    # Subdivide near zero for narrow priors or precise panels. Each interval
+    # contributes its own Jacobian when the mapped Legendre rules are joined.
+    edges = [upper]
+    while edges[-1] > 500 * resolution:
+        edges.append(edges[-1] / 10)
+    edges.append(0.0)
+    widths = -np.diff(edges)[:, None]
+    tau = (np.array(edges[1:])[:, None] + 0.5 * (nodes + 1) * widths).ravel()
+    weights = (weights * (widths / upper)).ravel()
     variance = tau[:, None] ** 2 + s**2
     precision = 1 / variance
     post_var = 1 / (1 / 0.15**2 + precision.sum(axis=1))

@@ -80,7 +80,7 @@ $$
 \frac{m_\mu^2}{0.15^2}+\sum_p\frac{(y_p-m_\mu)^2}{v_p}\right)\right].
 $$
 
-Mix the conditional normal CDFs to obtain intervals and probabilities. The normal approximation is unbounded and can be poor for sparse differences. The test suite checks a small example independently with two-dimensional adaptive integration. The 95% benefit and 10% harm screen uses a two-point loss margin. It prompts review only. Panel-level screens use the paired distribution, while synthesis compares the population mean and a new latent effect. These posterior summaries are conditional on the assumptions and are not frequentist error guarantees.
+For narrower inputs, subdivide by factors of ten near zero and use the same rule on each interval, scaling weights by interval width. Mix the conditional normal CDFs to obtain intervals and probabilities. The normal approximation is unbounded and can be poor for sparse differences. The test suite checks a small example independently with two-dimensional adaptive integration. The 95% benefit and 10% harm screen uses a two-point loss margin. It prompts review only. Panel-level screens use the paired distribution, while synthesis compares the population mean and a new latent effect. These posterior summaries are conditional on the assumptions and are not frequentist error guarantees.
 
 ## Calibration diagnostic
 
