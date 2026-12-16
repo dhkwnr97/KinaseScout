@@ -2,7 +2,7 @@
 
 **Choose up to five unmeasured kinase assays for one compound.** KinaseScout combines chemical similarity and existing inhibition measurements, excludes unavailable and previously measured assays, and compares multiple ways to spend a fixed assay budget.
 
-[v0.3.1 evidence and decisions](docs/v0.3.1/BAYES_RESULTS.md) · [v0.3 validation](docs/v0.3/RESULTS.md) · [Change log](CHANGELOG.md) · [Use a local assistant](docs/connector.md) · [Read the evidence](docs/methods.md)
+[v0.4 results and limitations](docs/v0.4/README.md) · [v0.3.1 evidence](docs/v0.3.1/BAYES_RESULTS.md) · [Change log](CHANGELOG.md) · [Use a local assistant](docs/connector.md) · [Read the evidence](docs/methods.md)
 
 This research preview supports compatible 1 µM enzyme activity assays from a 192-column PKIS1 reference. The default cutoff is 90% inhibition. A high score suggests a follow-up measurement. It cannot establish binding affinity, cellular effects, selectivity or clinical safety.
 
@@ -25,7 +25,7 @@ In computer-aided drug design (CADD), use the shortlist during lead profiling. R
 Use Python 3.11+ and a CPU. Extract the release's **Source code (zip)** and open its directory or clone the tag below.
 
 ```sh
-git clone --branch v0.3.1 --depth 1 https://github.com/dhkwnr97/KinaseScout.git
+git clone --branch v0.4.0 --depth 1 https://github.com/dhkwnr97/KinaseScout.git
 cd KinaseScout
 python -m venv .ks
 ```
@@ -37,7 +37,23 @@ python -m pip install ".[chem,mcp]"
 kinasescout --version
 ```
 
-For the toy and reference-ID CLI alone, `python -m pip install .` suffices. The `chem` extra adds RDKit for SMILES. The `mcp` extra supports the Model Context Protocol. For an existing workflow, install the downloaded wheel with `python -m pip install kinasescout-0.3.1-py3-none-any.whl`. Keep the checkout for tutorials.
+For the toy and reference-ID CLI alone, `python -m pip install .` suffices. The `chem` extra adds RDKit for SMILES. The `mcp` extra supports the Model Context Protocol. The `bayes` extra adds SciPy for profile comparisons and Bayesian replays. To install all three from the downloaded release, use `python -m pip install "kinasescout-0.4.0-py3-none-any.whl[bayes,chem,mcp]"`.
+
+## What changed in v0.4
+
+**Why did this assay rank highly?** The report and `assay_plan.breakdown` now separate chemical evidence from co-activity. For a profile comparison they also show the baseline rank and which assays entered or left the plan. The default ranking and CSV were unchanged in all 366 PKIS1 comparisons with the released 0.3.1 wheel.
+
+Two experimental policies use the magnitude of inhibition, including values below 90%. Use `anchor_stack` for signed contributions from each disclosed assay or `twin` for a comparison with compounds that have similar measured profiles. Neither consistently improved results. Keep the default for routine runs. With an existing [PKIS1 case](#prepare-a-case) containing measurements, run from the checkout.
+
+```sh
+python -m pip install ".[bayes]"
+kinasescout inspect --reference reference --input cases/pkis-demo --policy anchor_stack
+kinasescout run --reference reference --input cases/pkis-demo --policy anchor_stack --out runs
+kinasescout run --reference reference --input cases/pkis-demo --policy twin --out runs
+kinasescout benchmark --reference reference --scenario bayes
+```
+
+The benchmark command needs only the downloaded reference. It reports paired wins and losses, 95% Bayesian intervals and the risk of a loss exceeding two percentage points. In the fixed replay the default found 90 additional hits in 366 cases, versus 91 for the stack and 88 for the profile comparison. In the audited chemical-series replay the counts were 43, 38 and 39 in 323 cases. [Methods, panel results and reproduction](docs/v0.4/README.md) explain why success probabilities remain unavailable. Without measurements, both options fall back to the default.
 
 ## Install a local assistant plugin
 
@@ -81,7 +97,7 @@ No challenger qualified. The pocket comparison used provisional accession-level 
 
 ## Try it with fictional data
 
-Run from the v0.3.1 source directory. Use Python 3.11 or later in a virtual environment. The wheel runs on a CPU. The example needs no account, API key or reference download.
+Run from the v0.4.0 source directory. Use Python 3.11 or later in a virtual environment. The wheel runs on a CPU. The example needs no account, API key or reference download.
 
 ```sh
 python -m pip install .

@@ -1,5 +1,12 @@
 # Change log
 
+## 0.4.0
+
+- Explain scores, baseline ranks and changes in the ordered assay plan through HTML, JSON and MCP.
+- Add two opt-in profile policies, `anchor_stack` and `twin`, in the optional `bayes` extra. Retain the existing default and report explicit fallbacks.
+- Add `benchmark --scenario bayes` with paired group uncertainty, a research-only calibration diagnostic and a [cross-panel analysis](docs/v0.4/README.md). Gains varied by panel and holdout design.
+- Keep the base install NumPy-only. Existing case files, default IDs and ranked CSVs remain compatible.
+
 ## 0.3.1
 
 - Show training hit counts, policy overlap and effective chemical neighbor count in the local report.

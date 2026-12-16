@@ -411,7 +411,7 @@ wheels = [
 
 [[package]]
 name = "kinasescout"
-version = "0.3.1"
+version = "0.4.0"
 source = { editable = "." }
 dependencies = [
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
@@ -419,6 +419,10 @@ dependencies = [
 ]
 
 [package.optional-dependencies]
+bayes = [
+    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+]
 chem = [
     { name = "rdkit" },
 ]
@@ -448,8 +452,9 @@ requires-dist = [
     { name = "mcp", marker = "extra == 'mcp'", specifier = ">=1.12,<2" },
     { name = "numpy", specifier = ">=1.26,<3" },
     { name = "rdkit", marker = "extra == 'chem'", specifier = ">=2024.9" },
+    { name = "scipy", marker = "extra == 'bayes'", specifier = ">=1.11,<2" },
 ]
-provides-extras = ["mcp", "chem"]
+provides-extras = ["mcp", "chem", "bayes"]
 
 [package.metadata.requires-dev]
 audit = [

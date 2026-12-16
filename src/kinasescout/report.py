@@ -3,6 +3,62 @@
 from html import escape
 
 
+def _breakdown(plan, policy):
+    """Display arithmetic, signed observation terms and differences from the default."""
+    if not plan["breakdown"]:
+        return ""
+    base = plan["baseline_policy"]
+
+    def labels(values):
+        return ", ".join(map(escape, values)) or "None"
+
+    notes = ""
+    columns = ["Chemical", "Co-hit"]
+    if policy == "twin":
+        columns.append("Profile")
+        notes = (
+            f"<p>Profile weight totals {plan['profile_mass']:.3g} before adding one "
+            "prevalence pseudo-observation. Low weight gives more influence to prevalence.</p>"
+        )
+    if policy == "anchor_stack":
+        columns += ["Anchor", "Shift"]
+        slopes = plan["slopes"]
+        notes = (
+            f"<p>Fitted weights are {slopes['baseline']:.3f} for the transformed baseline and "
+            f"{slopes['evidence']:.3f} for the standardized shift. Expand an assay to see "
+            "each observation’s signed contribution to the shift.</p>"
+        )
+    rows = []
+    for key in plan["ordered_assays"]:
+        item = plan["breakdown"][key]
+        values = [item["chemical"], item["cohit"]]
+        if policy == "twin":
+            values.append(item["profile"])
+        if policy == "anchor_stack":
+            values.extend([item["anchor_term"], sum(item["observation_terms"].values())])
+        label = escape(key)
+        if "observation_terms" in item:
+            items = sorted(item["observation_terms"].items(), key=lambda p: -abs(p[1]))
+            terms = "".join(f"<li>{escape(name)} {value:+.4f}</li>" for name, value in items)
+            label = f"<details><summary>{label}</summary><ul>{terms}</ul></details>"
+        cells = "".join(f"<td>{v:.4f}</td>" for v in values)
+        rows.append(f"<tr><th>{label}</th><td>{item['baseline_rank']}</td>{cells}</tr>")
+    if policy != base:
+        notes += (
+            f"<p>Compared with {base}, the plan adds <b>{labels(plan['added'])}</b> "
+            f"and drops <b>{labels(plan['removed'])}</b>.</p>"
+        )
+    headers = "".join(f"<th>{name}</th>" for name in columns)
+    return (
+        "<article><h2>Score breakdown</h2>" + notes + '<div class="wide"><table>'
+        f"<thead><tr><th>Assay</th><th>{base} rank</th>{headers}</tr></thead>"
+        "<tbody>" + "".join(rows) + "</tbody></table></div>"
+        "<p>Co-hit is smoothed co-activity with disclosed positives. Without positives it "
+        "equals reference prevalence. Rank changes reflect model associations, "
+        "which cannot establish a biological mechanism.</p></article>"
+    )
+
+
 def render(run: dict, rows: list[dict]) -> str:
     scores = {(r["policy"], r["assay_id"]): r["score"] for r in rows}
     policy = run["default_policy"]
@@ -10,11 +66,23 @@ def render(run: dict, rows: list[dict]) -> str:
     details = ""
     for i, key in enumerate(picks, 1):
         score = scores[policy, key]
-        details += f'<tr><td>{i}</td><th scope="row">{escape(key)}</th><td><meter min="0" max="1" value="{score}"></meter> {score:.4f}</td></tr>'
+        meter = (
+            "" if policy == "anchor_stack" else f'<meter min="0" max="1" value="{score}"></meter> '
+        )
+        details += (
+            f'<tr><td>{i}</td><th scope="row">{escape(key)}</th><td>{meter}{score:.4f}</td></tr>'
+        )
     if not picks:
         details = '<tr><td colspan="3">No assays selected. See the decision status above.</td></tr>'
     context = ""
     plan = run["assay_plan"]
+    description = {
+        "anchor_stack": "Experimental stack. Add the weighted profile shift to the transformed square_blend score. Scores may be negative. Compare methods by rank because their score scales differ.",
+        "twin": "Experimental profile comparison. Average chemical evidence (squared inhibition) with the smoothed hit rate among compounds with similar measurements.",
+        "square_blend": "Average squared inhibition from up to five chemical neighbors with the co-hit term.",
+        "blend": "Average the hit rate from up to five chemical neighbors with the co-hit term.",
+        "pocket_onehot": "Average the adjusted chemical score with the co-hit term.",
+    }[policy]
     support = plan["training_hits"]
     if support:
         items = []
@@ -63,6 +131,7 @@ h1,h2,p{{margin:.45em 0}}h1{{font-size:clamp(1.7rem,4vw,2.7rem);line-height:1.15
 small{{font-weight:700;color:#00645e;letter-spacing:.06em}}table{{width:100%;text-align:left;border-collapse:collapse}}
 th,td{{padding:10px 5px;border-bottom:1px solid #d5e3e3}}meter{{accent-color:#02786d;width:55%}}footer,li,p{{overflow-wrap:anywhere}}
 @media print{{article{{break-inside:avoid}}}}
+.wide{{overflow-x:auto}}summary{{cursor:pointer;color:#00645e}}td{{font-variant-numeric:tabular-nums}}
 </style></head><body><main>
 <small>KINASESCOUT &nbsp; / &nbsp; {warning}</small>
 <h1>Follow-up assays for {escape(run["compound_id"])}</h1>
@@ -71,9 +140,9 @@ th,td{{padding:10px 5px;border-bottom:1px solid #d5e3e3}}meter{{accent-color:#02
 <h2>{policy} selected {len(picks)} of {run["budget"]} requested assays</h2>
 <p>{run["observed_count"]} observed · {run["candidate_count"]} candidates · {run["training_count"]} training compounds · Maximum Tanimoto {run["max_similarity"]:.3f}</p>
 <table><thead><tr><th>Rank</th><th>Assay</th><th>Ranking score</th></tr></thead><tbody>{details}</tbody></table>
-<p>The blend gives equal weight to {"squared inhibition" if policy == "square_blend" else "binary hits"} from up to five neighbors and smoothed co-activity with known positives. With no positive, the latter uses training prevalence.</p>
+<p>{description}</p>
 <p>Requested {escape(run["requested_policy"])} · Effective {escape(run["effective_policy"])} · Fallback {escape(run["fallback_reason"] or "none")}</p><p>Scores order tests. Success probabilities and downstream biological effects remain unknown.</p></article>
-{context}<article><h2>How the alternatives compare</h2>
+{_breakdown(plan, policy)}{context}<article><h2>How the alternatives compare</h2>
 <table><thead><tr><th>Policy</th><th>In selection order</th><th>Shared with {policy}</th></tr></thead><tbody>{comparison}</tbody></table>
 <p>Coverage rewards newly captured reference profiles and uses both negative and positive observations.</p></article>
 <article><h2>Evidence and limits</h2><p>{escape(run["representation"])} · Training excludes query-linked groups at similarity ≥0.60.</p>

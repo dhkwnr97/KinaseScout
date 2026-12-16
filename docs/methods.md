@@ -1,5 +1,9 @@
 # Evidence and statistical methods
 
+## v0.4 profile comparisons
+
+The [paired evaluation](v0.4/README.md) covers the default, the constrained profile stack and the profile kernel. It separates prediction of future panel effects from uncertainty in a mean effect. Operational recommendations retain the existing default, exclusions and abstentions.
+
 ## v0.3 development decision
 
 The [development experiment](v0.3/RESULTS.md) reproduces the [locked mathematical design](v0.3/02_Mathematical_design.md). The response is the indicator of one or more additional hits per compound. On 323 complete cases the denominator includes 210 compounds without an available hit. Bootstrap intervals resample entire author series. They quantify variation in fixed paired predictions and omit model-selection and retraining uncertainty.

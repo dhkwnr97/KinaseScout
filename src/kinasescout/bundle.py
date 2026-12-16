@@ -1,4 +1,4 @@
-"""Opt-in policies. No candidate is trusted until its complete artifact is release-pinned."""
+"""Bind explicit policies to a case. External models require a release-pinned bundle."""
 
 import json
 
@@ -10,6 +10,7 @@ from .residuals import adjust, residuals, shrink
 from .selectors import top
 
 APPROVED = frozenset()
+PROFILE_POLICIES = ("anchor_stack", "twin")
 
 
 def bind(panel, case, summary, policy, bundle):
@@ -17,7 +18,13 @@ def bind(panel, case, summary, policy, bundle):
     requested = base if policy is None else policy
     summary.update(requested_policy=requested, effective_policy=requested, fallback_reason=None)
     artifact = None
-    if requested == "pocket_onehot":
+    if requested in PROFILE_POLICIES:
+        if panel.activity is None or bundle is not None:
+            raise ValueError("Profile policies require a continuous panel and no bundle.")
+        from . import profiles  # noqa: F401
+
+        summary["warnings"].append("experimental_profile_policy")
+    elif requested == "pocket_onehot":
         if panel.activity is None or bundle is None or bundle.is_symlink() or not bundle.is_file():
             raise ValueError("A pinned pocket bundle and continuous panel are required.")
         data = bundle.read_bytes()

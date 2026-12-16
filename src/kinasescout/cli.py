@@ -23,7 +23,7 @@ def parser() -> argparse.ArgumentParser:
     bench.add_argument("--reference", type=Path, required=True)
     bench.add_argument(
         "--scenario",
-        choices=("pilot", "fixed", "fixed-morgan", "fixed-strict", "fixed-union"),
+        choices=("pilot", "fixed", "fixed-morgan", "fixed-strict", "fixed-union", "bayes"),
         default="pilot",
     )
     evaluate_cmd = commands.add_parser(
@@ -55,7 +55,10 @@ def parser() -> argparse.ArgumentParser:
         if name == "run":
             cmd.add_argument("--out", type=Path, default=Path("runs"))
         if name in ("run", "inspect"):
-            cmd.add_argument("--policy")
+            cmd.add_argument(
+                "--policy",
+                help="Optional ranking policy. Experimental anchor_stack and twin require the bayes extra and continuous data.",
+            )
             cmd.add_argument("--bundle", type=Path)
         if name == "run":
             cmd.add_argument("--expected-id")
@@ -144,6 +147,10 @@ def dispatch(args):
         panel = reference.load(args.reference)
         if args.scenario == "pilot":
             return pilot(panel)
+        if args.scenario == "bayes":
+            from .research.profile_replay import replay
+
+            return replay(panel)
         return fixed_panel(
             panel,
             rebuild=args.scenario == "fixed-morgan",

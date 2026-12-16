@@ -44,7 +44,7 @@ Supply the uppercase substrate sequence in the `sequence` column and its SHA-256
 
 ## Install and check the executable
 
-From the v0.3.1 source directory, install KinaseScout with both optional extras in a dedicated environment. These Windows PowerShell commands use the active Python 3.11+ installation.
+From the v0.4.0 source directory, install KinaseScout with the chemistry and MCP extras in a dedicated environment. These Windows PowerShell commands use the active Python 3.11+ installation.
 
 ```powershell
 python -m venv .ks
@@ -94,7 +94,7 @@ The synthetic blend should return A3, A7, A4, A5 and A6. It excludes measured A1
 
 | Call | Result |
 | --- | --- |
-| `inspect_input(relative_dir)` | Input ID, eligibility, counts, conditions and warnings |
+| `inspect_input(relative_dir, policy=None)` | Policy-bound input ID, eligibility, counts, conditions and warnings |
 | `run_analysis(input_id)` | New run ID, primary selection, evidence IDs and warnings |
 | `compare_methods(run_id)` | Selected assays for every policy |
 | `get_evidence(run_id, evidence_id)` | One disclosed observation summary, its source and units |
@@ -103,6 +103,10 @@ The synthetic blend should return A3, A7, A4, A5 and A6. It excludes measured A1
 IDs are scoped to a server session. Files persist on disk. If an input changes, inspect it again. Use the CLI to diagnose an invalid case. No tool accepts a truth file. A [companion skill](../skills/kinasescout/SKILL.md) describes how to report results and uncertainty. Installing the skill alone does not start the server.
 
 ## One-request assay plan
+
+For an explicitly requested continuous profile comparison, install `python -m pip install ".[bayes,chem,mcp]"` in the server environment and restart the host. Pass `policy="anchor_stack"` or `policy="twin"` at inspection. Use the returned ID for `run_analysis`. Inspect again to change policies. The default server continues to support cases without the bayes extra.
+
+Read `requested_policy`, `effective_policy` and `fallback_reason`. The plan records baseline ranks, added and removed assays and a score breakdown. A signed term in `observation_terms` describes the fitted shift conditional on the other measurements. A positive term alone cannot establish a hit. See [profile methods and limits](v0.4/README.md).
 
 Ask your assistant to “Analyze demo, compare the selected assays with the neighbor method, give me the order and stopping rule for finding one more hit, and link the local report.”
 

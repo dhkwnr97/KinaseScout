@@ -2,6 +2,7 @@ import asyncio
 import json
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -93,3 +94,53 @@ def test_local_stdio_connector_roundtrip(tmp_path):
             assert (await client.call_tool("run_analysis", {"input_id": scan["input_id"]})).isError
 
     asyncio.run(asyncio.wait_for(exercise(), timeout=45))
+
+
+def test_profile_policy_is_bound_to_mcp_inspection(tmp_path):
+    mcp = pytest.importorskip("mcp")
+    pytest.importorskip("scipy")
+    from mcp.client.stdio import stdio_client
+
+    root = Path("data/raw/informers-1.0.2/data").resolve()
+    if not (root / "pkis1.csv").exists():
+        pytest.skip("Local PKIS1 files are optional.")
+    case = tmp_path / "cases" / "case"
+    cli("init", "--reference", root, "--input", case, "--reference-id", "11959682")
+    with (case / "observations.csv").open("a", encoding="utf-8") as stream:
+        stream.write("query,AKT2,1,91.13,replay,1\n")
+
+    async def exercise():
+        params = mcp.StdioServerParameters(
+            command=sys.executable,
+            args=[
+                "-m",
+                "kinasescout",
+                "mcp",
+                "--reference",
+                str(root),
+                "--root",
+                str(case.parent),
+                "--output-root",
+                str(tmp_path / "out"),
+            ],
+        )
+        async with stdio_client(params) as streams, mcp.ClientSession(*streams) as client:
+            await client.initialize()
+            tokens = {}
+            for policy in ("anchor_stack", "twin", "square_blend"):
+                scan = await client.call_tool(
+                    "inspect_input", {"relative_dir": "case", "policy": policy}
+                )
+                assert not scan.isError, scan.content
+                tokens[policy] = scan.structuredContent["input_id"]
+            assert len(set(tokens.values())) == 3
+            for policy, token in tokens.items():
+                job = await client.call_tool("run_analysis", {"input_id": token})
+                assert not job.isError, job.content
+                result = job.structuredContent
+                assert result["effective_policy"] == policy
+                assert result["assay_plan"]["batch_probability"] is None
+                assert set(result["assay_plan"]["breakdown"]) == set(result["selected"])
+                assert "AKT2" not in result["selected"]
+
+    asyncio.run(asyncio.wait_for(exercise(), timeout=60))

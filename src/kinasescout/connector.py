@@ -6,6 +6,7 @@ import uuid
 from pathlib import Path, PureWindowsPath
 
 from . import service
+from .bundle import PROFILE_POLICIES
 from .reference import Panel
 
 
@@ -20,6 +21,13 @@ def resolve_case(root: Path, name: str) -> Path:
 
 
 def serve(root: Path, out: Path, panel: Panel, annotations: bool = False) -> None:
+    # On Windows a BLAS DLL import can block while a stdio worker reads stdin.
+    # Resolve the optional dependency before starting the server's reader thread.
+    try:
+        from . import profiles
+    except ImportError:
+        profiles = None
+
     try:
         from mcp.server.fastmcp import FastMCP
     except ImportError as err:
@@ -34,16 +42,18 @@ def serve(root: Path, out: Path, panel: Panel, annotations: bool = False) -> Non
     runs = {}
 
     @server.tool()
-    def inspect_input(relative_dir: str) -> dict[str, object]:
-        """Validate one case in the configured root. Return its opaque input ID and warnings."""
+    def inspect_input(relative_dir: str, policy: str | None = None) -> dict[str, object]:
+        """Validate a case. Only request anchor_stack or twin for an explicit comparison."""
+        if policy in PROFILE_POLICIES and profiles is None:
+            raise ValueError("Install the bayes extra for experimental profile policies.")
         try:
             folder = resolve_case(root, relative_dir)
-            summary = service.inspect(folder, panel)
+            summary = service.inspect(folder, panel, policy=policy)
         except (OSError, ValueError, csv.Error, OverflowError) as err:
             raise ValueError(
                 "Invalid case or path. Check it with the local inspect command."
             ) from err
-        cases[summary["input_id"]] = relative_dir
+        cases[summary["input_id"]] = (relative_dir, policy)
         return summary
 
     @server.tool()
@@ -52,10 +62,11 @@ def serve(root: Path, out: Path, panel: Panel, annotations: bool = False) -> Non
         if input_id not in cases:
             raise ValueError("Inspect the case in this session first.")
         try:
-            folder = resolve_case(root, cases[input_id])
+            relative_dir, policy = cases[input_id]
+            folder = resolve_case(root, relative_dir)
             if out.resolve() != out:
                 raise ValueError("Output directory changed.")
-            result = service.run(folder, panel, out, expected_id=input_id)
+            result = service.run(folder, panel, out, expected_id=input_id, policy=policy)
         except (ValueError, OSError, csv.Error, OverflowError) as err:
             raise ValueError("Case or output changed or is unavailable. Inspect again.") from err
         runs[result["run_id"]] = result
@@ -63,6 +74,9 @@ def serve(root: Path, out: Path, panel: Panel, annotations: bool = False) -> Non
             "run_id": result["run_id"],
             "status": result["status"],
             "default_policy": result["default_policy"],
+            "requested_policy": result["requested_policy"],
+            "effective_policy": result["effective_policy"],
+            "fallback_reason": result["fallback_reason"],
             "selected": result["selected"][result["default_policy"]],
             "assay_plan": result["assay_plan"],
             "warnings": result["warnings"],
