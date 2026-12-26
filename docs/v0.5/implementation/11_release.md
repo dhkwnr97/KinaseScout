@@ -43,6 +43,8 @@
 
 ## 0.5.0 Research Preview decision
 
+- [x] 11-T1 clean checkout e48f900 passed locked sync, Ruff, build and 109 tests with six skips (optional Torch, symlink permission and local data). The isolated wheel reported 0.5.0 and ran the toy CLI. [Windows and Linux CI](https://github.com/dhkwnr97/KinaseScout/actions/runs/51888347239) passed.
+- [x] 11-T2 wheel and sdist files were scanned for unexpected raw inputs, credentials and private paths. Byte modification changed both digests. Reinstalling the verified 0.4.0 wheel preserved the toy selections. The fixture reader rejected payload corruption. No production Atlas ships.
 - [x] 11-T3 no numerical approval keys. Public examples and automated tests exercise HOLD.
 - [x] 11-T4 [Evidence and rollback](../RELEASE.md) identify the public case, software and withheld claims.
 - [x] 11-T5 product limited to Research Preview. Scientific approvals withheld. Physical cluster and cloud execution omitted.
