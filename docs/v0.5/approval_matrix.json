@@ -1,0 +1,17 @@
+{
+  "approved": [],
+  "default": "HOLD",
+  "reason": "No independent cohort or approved structures",
+  "dimensions": [
+    "endpoint",
+    "concentration",
+    "population",
+    "regime",
+    "budget",
+    "policy_id",
+    "model_id",
+    "atlas_id",
+    "probability_bin",
+    "structure_source"
+  ]
+}

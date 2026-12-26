@@ -86,6 +86,11 @@ def test_local_stdio_connector_roundtrip(tmp_path):
                 "inhibition_pct"
             ] == 95
             export = await call("export_report", run_id=rid)
+            assert scan["release_decision"] == job["release_decision"] == export["release_decision"]
+            assert (
+                job["assay_plan"]["construct_evidence"]
+                == export["assay_plan"]["construct_evidence"]
+            )
             assert export["files"]["ranking.csv"] == expected["files"]["ranking.csv"]
             assert (tmp_path / "mcp" / export["report"]).exists()
             assert (await client.call_tool("export_report", {"run_id": "../out"})).isError

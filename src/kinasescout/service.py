@@ -15,6 +15,7 @@ from .bundle import PROFILE_POLICIES, bind, correct
 from .case import Case, initialize, read
 from .chemistry import morgan
 from .policies import components, rank
+from .preview import decision, evidence
 from .reference import Panel, digest
 from .report import render
 from .selectors import top
@@ -55,6 +56,7 @@ def _prepare(
         status = "ok"
     summary = {
         "input_id": case.input_id,
+        "release_decision": decision(),
         "reference": panel.version,
         "default_policy": "square_blend" if panel.activity is not None else "blend",
         "representation": representation,
@@ -222,7 +224,8 @@ def run(
         "effective_neighbors": effective,
         "training_count": len(train),
         "training_hits": {key: int(panel.hits[train, lookup[key]].sum()) for key in picks},
-        "batch_probability": None,
+        "batch_probability": summary["release_decision"]["probability"],
+        "construct_evidence": evidence(panel, picks),
     }
     run_id = uuid.uuid4().hex
     summary.update(
@@ -243,7 +246,7 @@ def run(
             "selected": selected,
             "selected_count": len(selected[summary["default_policy"]]),
             "observed_performance": None,
-            "probability": None,
+            "probability": summary["release_decision"]["probability"],
             "evidence": {
                 f"E{i:03d}": {
                     "assay_id": k,

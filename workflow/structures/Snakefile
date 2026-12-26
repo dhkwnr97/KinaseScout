@@ -1,0 +1,62 @@
+"""Offline AKT QC replay. Run from a fresh working directory under runs/v0.5/02."""
+
+import hashlib
+from pathlib import Path
+
+HERE = Path(workflow.basedir)
+ROOT = HERE.parents[1]
+RUN = Path.cwd().resolve()
+SOURCE = ROOT / "runs/v0.5/02/akt-pilot"
+if RUN.parent != SOURCE.parent or RUN == SOURCE or not RUN.name.startswith("qc-"):
+    raise ValueError("Use a separate runs/v0.5/02/qc-* directory")
+python = config.get("python", ".venv/Scripts/python.exe")
+paths = [
+    SOURCE / "start.json",
+    SOURCE / "snapshot_manifest.json",
+    *sorted((SOURCE / "raw").glob("*")),
+    ROOT / "tmp/rc-audit/manifest.json",
+    ROOT / "tmp/rc-targets/manifest.json",
+    ROOT / "tmp/rc-targets/mapping.tsv",
+    ROOT / "data/raw/informers-1.0.2/data/compounds/pkis1_uniq_tested.can",
+    *sorted((ROOT / "tmp/klifs03").glob("*.json")),
+    HERE / "experimental.py",
+    HERE / "Snakefile",
+    ROOT / "docs/v0.5/pocket.py",
+    ROOT / "uv.lock",
+]
+digest = hashlib.sha256()
+for p in paths:
+    digest.update(str(p.relative_to(ROOT)).encode())
+    digest.update(hashlib.sha256(p.read_bytes()).digest())
+digest.update(python.encode())
+RESULT = "derived/" + digest.hexdigest()
+REL = str(RUN.relative_to(ROOT) / RESULT)
+
+
+rule all:
+    input:
+        RESULT + "/atlas_manifest.json",
+        RESULT + "/sensitivity.csv",
+
+
+rule extract_experimental:
+    input:
+        paths
+    output:
+        expand(RESULT + "/{file}", file=[
+            "assay_map.csv","residue_map.parquet","ligand_contacts.parquet",
+            "structure_manifest.jsonl","geometry_qc.json","geometry_qc.csv",
+            "compound_map.csv","review_queue.csv","coverage.csv","exclusions.csv","extraction.json"
+        ])
+    shell:
+        "cd {ROOT:q} && {python:q} -m workflow.structures.experimental runs/v0.5/02/akt-pilot {REL:q}"
+
+
+rule experimental_qc:
+    input:
+        rules.extract_experimental.output
+    output:
+        RESULT + "/atlas_manifest.json",
+        RESULT + "/sensitivity.csv",
+    shell:
+        "cd {ROOT:q} && {python:q} docs/v0.5/pocket.py {REL:q}"

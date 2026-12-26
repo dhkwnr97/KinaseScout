@@ -1,0 +1,104 @@
+name: kinasescout-lab
+
+x-airflow: &airflow
+  profiles: [scheduler]
+  image: apache/airflow:3.1.6-python3.12
+  user: "${AIRFLOW_UID:-50000}:0"
+  environment:
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+    AIRFLOW__CORE__PARALLELISM: "1"
+    AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://api:8080/execution/
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN_CMD: cat /run/secrets/database_uri
+    AIRFLOW__API_AUTH__JWT_SECRET_CMD: cat /run/secrets/jwt
+    AIRFLOW__CORE__FERNET_KEY_CMD: cat /run/secrets/fernet
+    AIRFLOW__METRICS__STATSD_ON: "false"
+  secrets: [database_uri, jwt, fernet]
+  networks: [control]
+  volumes:
+    - ../dags:/opt/airflow/dags:ro
+    - ./private/queue:/opt/airflow/queue
+    - logs:/opt/airflow/logs
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+
+services:
+  seaweedfs:
+    profiles: [storage]
+    image: chrislusf/seaweedfs:4.17
+    command:
+      - server
+      - -ip=127.0.0.1
+      - -ip.bind=127.0.0.1
+      # This fixture engine allocates up to seven volumes per new bucket.
+      - -volume.max=32
+      - -master.volumeSizeLimitMB=64
+      - -s3
+      - -s3.ip.bind=0.0.0.0
+      - -s3.port=8333
+      - -s3.iam=false
+      - -s3.port.iceberg=0
+      - -s3.config=/run/secrets/s3
+    secrets: [s3]
+    ports: ["127.0.0.1:8333:8333"]
+    networks: [storage]
+    volumes: [weed:/data]
+
+  postgres:
+    profiles: [scheduler]
+    image: postgres:16.12-bookworm
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_DB: airflow
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets: [db_password]
+    networks: [control]
+    volumes: [metadata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "airflow", "-d", "airflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  migrate:
+    <<: *airflow
+    command: db migrate
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    <<: *airflow
+    command: api-server
+
+  dag-processor:
+    <<: *airflow
+    command: dag-processor
+
+  scheduler:
+    <<: *airflow
+    command: scheduler
+    depends_on:
+      api:
+        condition: service_started
+      dag-processor:
+        condition: service_started
+
+networks:
+  control: {internal: true}
+  # An internal-only bridge suppresses the loopback port on rootless Docker.
+  storage: {driver: bridge}
+
+volumes:
+  weed:
+  metadata:
+  logs:
+
+secrets:
+  s3: {file: ./private/s3.json}
+  database_uri: {file: ./private/database_uri}
+  jwt: {file: ./private/jwt}
+  fernet: {file: ./private/fernet}
+  db_password: {file: ./private/db_password}

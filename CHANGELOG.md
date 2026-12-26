@@ -1,5 +1,12 @@
 # Change log
 
+## 0.5.0 Research Preview
+
+- Retain v0.4.0 rankings, cutoffs, opt-in policies and null success probabilities. Explain withheld estimates in CLI, MCP and HTML.
+- Include descriptive evidence for reviewed PKIS1 recommendations. The 44-assay review found no independently verified historical lot. No external structural download is required.
+- Fix retrospective evaluation of an empty recommendation. Its hit status is unknown (`null`) instead of a failure.
+- Document grouped D1 probability experiments, a negative incremental pocket result and the limits of the synthetic Atlas tests. [Release evidence](docs/v0.5/RELEASE.md).
+
 ## 0.4.0
 
 - Explain scores, baseline ranks and changes in the ordered assay plan through HTML, JSON and MCP.

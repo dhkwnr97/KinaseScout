@@ -25,7 +25,7 @@ In computer-aided drug design (CADD), use the shortlist during lead profiling. R
 Use Python 3.11+ and a CPU. Extract the release's **Source code (zip)** and open its directory or clone the tag below.
 
 ```sh
-git clone --branch v0.4.0 --depth 1 https://github.com/dhkwnr97/KinaseScout.git
+git clone --branch v0.5.0 --depth 1 https://github.com/dhkwnr97/KinaseScout.git
 cd KinaseScout
 python -m venv .ks
 ```
@@ -37,7 +37,13 @@ python -m pip install ".[chem,mcp]"
 kinasescout --version
 ```
 
-For the toy and reference-ID CLI alone, `python -m pip install .` suffices. The `chem` extra adds RDKit for SMILES. The `mcp` extra supports the Model Context Protocol. The `bayes` extra adds SciPy for profile comparisons and Bayesian replays. To install all three from the downloaded release, use `python -m pip install "kinasescout-0.4.0-py3-none-any.whl[bayes,chem,mcp]"`.
+For the toy and reference-ID CLI alone, `python -m pip install .` suffices. The `chem` extra adds RDKit for SMILES. The `mcp` extra supports the Model Context Protocol. The `bayes` extra adds SciPy for profile comparisons and Bayesian replays. To install all three from the downloaded release, use `python -m pip install "kinasescout-0.5.0-py3-none-any.whl[bayes,chem,mcp]"`.
+
+## What changed in v0.5.0 Research Preview
+
+The default ordering and optional v0.4 policies remain available. Check the new `release_decision` in inspection and run results. For example, `{"status":"HOLD","reason":"No independent cohort or approved structures","atlas_id":null,"probability":null}` means the ranking is available when supported but no success rate is approved. The HTML report and `assay_plan.construct_evidence` describe reviewed picks. An absent entry means the assay was outside the review or the reference did not match. Grade letters describe construct evidence, never the likelihood of a hit.
+
+[Release comparison and limitations](docs/v0.5/RELEASE.md) · [Pocket experiment](docs/v0.5/POCKET_RESULTS.md) · [Evidence grades](docs/v0.5/construct_grades.csv)
 
 ## What changed in v0.4
 
@@ -97,7 +103,7 @@ No challenger qualified. The pocket comparison used provisional accession-level 
 
 ## Try it with fictional data
 
-Run from the v0.4.0 source directory. Use Python 3.11 or later in a virtual environment. The wheel runs on a CPU. The example needs no account, API key or reference download.
+Run from the v0.5.0 source directory. Use Python 3.11 or later in a virtual environment. The wheel runs on a CPU. The example needs no account, API key or reference download.
 
 ```sh
 python -m pip install .

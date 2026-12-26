@@ -39,6 +39,9 @@ def evaluate(folder: Path, truth: Path) -> dict:
         labels[key] = percent(r["inhibition_pct"]) >= run["cutoff_pct"]
 
     def any_hit(keys):
+        # An empty recommendation has no observable follow-up event.
+        if not keys:
+            return None
         if any(labels.get(k) for k in keys):
             return True
         return False if all(k in labels for k in keys) else None

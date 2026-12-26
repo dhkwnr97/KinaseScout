@@ -44,7 +44,7 @@ Supply the uppercase substrate sequence in the `sequence` column and its SHA-256
 
 ## Install and check the executable
 
-From the v0.4.0 source directory, install KinaseScout with the chemistry and MCP extras in a dedicated environment. These Windows PowerShell commands use the active Python 3.11+ installation.
+From the v0.5.0 source directory, install KinaseScout with the chemistry and MCP extras in a dedicated environment. These Windows PowerShell commands use the active Python 3.11+ installation.
 
 ```powershell
 python -m venv .ks

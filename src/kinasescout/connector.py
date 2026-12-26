@@ -79,6 +79,7 @@ def serve(root: Path, out: Path, panel: Panel, annotations: bool = False) -> Non
             "fallback_reason": result["fallback_reason"],
             "selected": result["selected"][result["default_policy"]],
             "assay_plan": result["assay_plan"],
+            "release_decision": result["release_decision"],
             "warnings": result["warnings"],
             "evidence_ids": list(result["evidence"]),
             "observed_performance": None,
@@ -111,6 +112,7 @@ def serve(root: Path, out: Path, panel: Panel, annotations: bool = False) -> Non
             "ranking": f"{run_id}/ranking.csv",
             "files": result["files"],
             "assay_plan": result["assay_plan"],
+            "release_decision": result["release_decision"],
             "warnings": result["warnings"],
         }
 

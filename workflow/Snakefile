@@ -1,0 +1,54 @@
+"""Build the synthetic fixture in a dedicated local working directory."""
+
+import hashlib
+import json
+import platform
+from pathlib import Path
+
+WF = Path(workflow.basedir)
+WORKER = WF / "worker.py"
+RUN = Path.cwd().name
+ITEMS = [f"{i:02}" for i in range(1, 13)]
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def identity(*parts):
+    return digest(json.dumps(parts, sort_keys=True).encode())
+
+
+def source(item):
+    return f"inputs/{item}.txt"
+
+
+def raw(item):
+    return f"snapshots/{HASHES[item]}/raw/{item}.txt"
+
+
+HASHES = {item: digest(Path(source(item)).read_bytes()) for item in ITEMS}
+for item in ITEMS:
+    cached = Path(raw(item))
+    if cached.exists() and digest(cached.read_bytes()) != HASHES[item]:
+        raise ValueError(f"raw digest mismatch for {item}")
+SNAPSHOT = identity(HASHES)
+CODE = [digest(p.read_bytes()) for p in (
+    WF / "Snakefile", WF / "rules/atlas.smk", WORKER, WF / "uv.lock",
+    WF.parent / "profiles/local/config.yaml"
+)]
+CONTRACT = identity("01", "synthetic/map-v1", "no-fold", "no-seed", CODE, platform.python_version())
+KEYS = {identity(CONTRACT, item, sha): item for item, sha in HASHES.items()}
+ATLAS = identity(CONTRACT, SNAPSHOT)
+STAGE = f"staging/{RUN}"
+AUDIT = f"{STAGE}/{ATLAS}"
+RELEASE = f"releases/{ATLAS}"
+
+
+rule all:
+    input:
+        f"{RELEASE}/release_manifest.json",
+        f"{RELEASE}/atlas.npz",
+
+
+include: "rules/atlas.smk"

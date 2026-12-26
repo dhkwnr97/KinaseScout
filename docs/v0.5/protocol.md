@@ -1,0 +1,19 @@
+# Local development protocol v1
+
+Frozen 2026-12-18 before the new D1 analysis. Operator and code reviewer are recorded in each run. The project owner retains custody of future confirmation data. No independent outcomes have been received or opened. PKIS1, the v0.4 panels and prior replays have been inspected. All estimates here are exploratory. Amendments require a dated entry, reason, new digest and disclosure of results already seen.
+
+## Population and estimand
+
+Pin v0.4.0 at e3b2733a8571479501ad4090d3744b5249b6ef14. Verify all three Informers digests and the author audit. Preserve its processed 1 µM inhibition fractions, assay dictionary, quality rules and training ID order. Use the frozen square_blend policy with score descending, assay ID ascending. Exclude disclosed assays, previously measured targets and unavailable candidates. Use the 192 distinct assay IDs for historical regression only. Collapse variants and repeats to one target before making any prospective discovery claim.
+
+D5 masks the five training prevalence leaders, breaking ties by assay ID. Reproduce all 366 rows and separately the 323 audited rows. For new D1 development use the 323 with known series, excluding the other 43 because their series cannot be ruled out. Disclose only the top training prevalence assay, irrespective of response. D0 discloses nothing. D1+ is positive-selected with a separate sampling process and no transferable estimate. Never count the visible result. For up to five unique remaining assays, one value ≥90% establishes success, all measured below 90% establish failure. An empty recommendation or unresolved negatives remain unknown. Retain all eligible and ineligible rows with complete outcomes. Report abstentions, best/worst bounds and actual budgets separately. Only five selections enter the five-assay model.
+
+## Analysis lock
+
+Group transitively by author series, parent and chiral ECFP4 Tanimoto ≥0.60 using v0.4 Morgan settings. Use common groups across regimes. Assign largest groups first to the least populated fold, breaking ties by group ID then fold ID, five outer and four inner. Reduce fold count to available groups, never below two. A single outcome class in training disables model fitting and triggers a documented B0 fallback. Do not use test outcomes to choose splits. Exclude held-out series, parent matches, unverifiable ligands and structures released after 2026-12-16. Freeze predictions before joining hidden labels.
+
+Follow research plan §§3–5 and the accompanying hashed phase specifications. Primary hypothesis is lower D1 mean Brier loss versus the strongest frozen nonstructural control for identical lists. Use paired series resampling (2,000 draws, seed 50500), 95% percentile intervals, log loss, calibration and support. Report all rows with fallback and supported rows separately. Require at least 0.005 Brier improvement over B0, upper bound below zero and no log loss increase. Require upper bound below zero versus the frozen nonstructural control and coherent B3, preceding-model and permutation contrasts for structural claims. Withhold all numeric display until independent validation with entire error interval inside ±0.05 in prespecified deciles and local calibration checks. Ranking changes require a separate positive lower bound on overall Hit@5 gain. No approvals carry across budgets, endpoints or populations.
+
+## Resources and history
+
+Local only, at most four CPU threads and 16 GiB for the workflow, single-threaded BLAS. Allow about one hour for the initial desktop pilot. Require 200 GB free on both filesystems before bulk work. Use the phase documents as fixed operational and quality thresholds for this run, reflecting this desktop's capacity and a conservative no-promotion default. No paid allocation, remote inference, private data transfer or publication. Cloud ceiling USD 0. Wet-lab prices and utilities unknown, so no cost optimum. Initial registration v1. No amendments.

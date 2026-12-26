@@ -1,0 +1,9 @@
+executor: local
+cores: 2
+resources:
+  mem_mb: 8192
+  gpu: 0
+default-resources:
+  mem_mb: 512
+scheduler: greedy
+rerun-incomplete: true
