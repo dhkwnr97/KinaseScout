@@ -4,7 +4,7 @@
 
 ## Primary result
 
-We replayed the previously examined PKIS1 development cohort. The fixed subset contains 323 of 366 compounds and 192 enzyme assays. D1 discloses one result from the most frequently positive assay in each outer training set (KIT or PLK1). Each policy then ranks five other assays. A success requires at least one additional assay with inhibition ≥90% at 1 µM. Costs count follow-ups only.
+We replayed the previously examined PKIS1 development cohort. The fixed subset contains 323 of 366 compounds and 192 enzyme assays. The remaining 43 compounds lacked audited group assignments. D1 discloses one result from the most frequently positive assay in each outer training set (KIT or PLK1). Each policy then ranks five other assays. A success requires at least one additional assay with inhibition ≥90% at 1 µM. Costs count follow-ups only.
 
 | Measure | R0 | Research selector |
 |---|---:|---:|
@@ -65,3 +65,9 @@ uv run --no-sync pytest -q -rs
 The [study directory](https://github.com/dhkwnr97/KinaseScout/tree/v0.5.3/docs/v0.5.3) includes the retrospective plan, scripts and aggregate outputs (`supplied.json`, `morgan.json`, `comparison.json`). The packaged group table contains zero-based reference row positions and three frozen component assignments. The public replay uses placeholder fields for unused low-dose and diagnostic controls. A separate local replay used aligned 0.1 µM data and diagnostics. Inverting hidden outcomes, deleting or randomizing held-out low-dose values and shuffling diagnostics left the checked predictions unchanged. Both replays produced identical aggregate JSON. The disclosure and ordered top-five digests matched the original research implementation on all 11 splits.
 
 Local project and research tests passed (145 passed, three skipped for optional Torch and Windows symlink permissions, one workbook extension warning). The nested replay runs separately from the standard test suite. No independent dataset, prospective experiment or new biochemical measurement was used. Enzyme inhibition at a single concentration does not establish affinity, binding mechanism, cellular activity or clinical safety.
+
+The clean Windows wheel passed 131 product tests with four skips, including the local-only audit. Its two benchmark reports matched the released JSON. [Candidate CI](https://github.com/dhkwnr97/KinaseScout/actions/runs/52117115582) passed 132 product tests with three skips and seven structural checks with two skips on each of Ubuntu (Python 3.11) and Windows (Python 3.13). Both Bayesian checks passed on Windows. The suites overlap.
+
+## Data provenance
+
+See the [original PKIS study](https://doi.org/10.1038/nbt.3374), the [pinned public inputs](https://github.com/SpencerEricksen/informers/tree/5fd3934f5789c371026fc9eece1846ff1294122b/data) and the [earlier cohort audit](https://github.com/dhkwnr97/KinaseScout/blob/v0.5.3/docs/v0.5/LOCAL_RESULTS.md). The software license applies to the code. Refer to the original providers for data terms.
