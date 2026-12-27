@@ -47,6 +47,12 @@ The local service comparison used IDs 11959682, 16236469, 53239978 and 6539085 w
 
 Local Windows checks used Python 3.13.18 and NumPy 2.5.5. All 18 new tests passed. The combined product and local research run passed 134 tests with three skips (two optional Torch tests and one symlink permission test). The read-only workbook audit emitted one openpyxl extension warning. Ruff lint and formatting passed. Research-only tests and private inputs are excluded from the public reproduction commands. For release checks, see the GitHub Actions run on the release commit.
 
+## Distribution checks
+
+The clean local wheel passed 120 product tests with four skips, including the local-only audit. The focused public reproduction command passed 39 tests. A separate NumPy-only installation ran the toy CLI with A3, A7, A4, A5, A6 in order.
+
+[Candidate CI](https://github.com/dhkwnr97/KinaseScout/actions/runs/52052558168) passed on Ubuntu with Python 3.11 and Windows with Python 3.13. Each platform passed 121 product tests and skipped three (optional Torch and the local-only audit). The symlink test passed on both. The structural workflow had seven passes and two skips per platform. Both additional Bayesian tests passed on Windows. Counts overlap across environments and must not be added.
+
 ## Rollback
 
 Keep original case files and run directories. Install the v0.5.0 wheel in a separate environment and inspect the inputs again. If rolling back, manually disable both primary splice assays and check catalog labels before ranking. No model weights, private cases or raw panels are distributed.
