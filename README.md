@@ -25,7 +25,7 @@ In computer-aided drug design (CADD), use the shortlist during lead profiling. R
 Use Python 3.11+ and a CPU. Extract the release's **Source code (zip)** and open its directory or clone the tag below.
 
 ```sh
-git clone --branch v0.5.1 --depth 1 https://github.com/dhkwnr97/KinaseScout.git
+git clone --branch v0.5.2 --depth 1 https://github.com/dhkwnr97/KinaseScout.git
 cd KinaseScout
 python -m venv .ks
 ```
@@ -37,7 +37,13 @@ python -m pip install ".[chem,mcp]"
 kinasescout --version
 ```
 
-For the toy and reference-ID CLI alone, `python -m pip install .` suffices. The `chem` extra adds RDKit for SMILES. The `mcp` extra supports the Model Context Protocol. The `bayes` extra adds SciPy for profile comparisons and Bayesian replays. To install all three from the downloaded release, use `python -m pip install "kinasescout-0.5.1-py3-none-any.whl[bayes,chem,mcp]"`.
+For the toy and reference-ID CLI alone, `python -m pip install .` suffices. The `chem` extra adds RDKit for SMILES. The `mcp` extra supports the Model Context Protocol. The `bayes` extra adds SciPy for profile comparisons and Bayesian replays. To install all three from the downloaded release, use `python -m pip install "kinasescout-0.5.2-py3-none-any.whl[bayes,chem,mcp]"`.
+
+## What changed in v0.5.2 Research Preview
+
+Use the HTML report or inspect `assay_plan.assay_context` and `assay_plan.neighbors` in run.json to check PKIS1 conditions, training neighbors and their measured inhibition. The scoring rule is unchanged. The panel metadata applies to the original screen. Verify your own reagent before comparing results. The [validation report](docs/v0.5.2/RELEASE.md) covers all 192 assays and sensitivity to chemical representation and splitting.
+
+With the chem extra, use `from kinasescout.chemistry import audit_structure` and call `audit_structure(smiles)` locally to inspect retained and removed components, full and parent InChIKeys, unspecified tetrahedral centers and RDKit version. The result includes the input structure. Keep it private when appropriate. The default report does not export the query SMILES.
 
 ## What changed in v0.5.1 Research Preview
 
@@ -107,7 +113,7 @@ No challenger qualified. The pocket comparison used provisional accession-level 
 
 ## Try it with fictional data
 
-Run from the v0.5.1 source directory. Use Python 3.11 or later in a virtual environment. The wheel runs on a CPU. The example needs no account, API key or reference download.
+Run from the v0.5.2 source directory. Use Python 3.11 or later in a virtual environment. The wheel runs on a CPU. The example needs no account, API key or reference download.
 
 ```sh
 python -m pip install .

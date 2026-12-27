@@ -59,6 +59,33 @@ def _breakdown(plan, policy):
     )
 
 
+def _science(plan):
+    conditions = plan.get("assay_context", {})
+    if not conditions:
+        return ""
+    rows = []
+    for assay, item in conditions.items():
+        values = ", ".join(
+            f"{escape(n['reference_id'])} ({n['similarity']:.3f}) {n['inhibition_pct'][assay]:.4g}%"
+            for n in plan["neighbors"]
+        )
+        rows.append(
+            f"<tr><th>{escape(assay)}<br>{escape(item['gene'])} · {escape(item['uniprot'])}</th>"
+            f"<td>{item['atp_uM']:g} µM / {item['enzyme_nM']:g} nM / {item['hours']:g} h"
+            f"<br>{escape(item['chembl'])} · row {item['condition_row']} ({item['link']})</td>"
+            f"<td>{values}</td></tr>"
+        )
+    return (
+        "<article><h2>PKIS1 assay context</h2><p>Nanosyn, workbook 3 of 10.1038/nbt.3374. "
+        "Reported conditions describe the reference screen. Confirm the current reagent and substrate.</p>"
+        "<div class='wide'><table><thead><tr><th>Assay and protein</th><th>ATP / enzyme / time</th>"
+        "<th>Reference ID (similarity) and inhibition at 1 µM</th></tr></thead><tbody>"
+        + "".join(rows)
+        + "</tbody></table></div><p>Neighbor percentages are rounded for display. "
+        "These observations cannot determine Ki, IC50 or cellular efficacy.</p></article>"
+    )
+
+
 def render(run: dict, rows: list[dict]) -> str:
     scores = {(r["policy"], r["assay_id"]): r["score"] for r in rows}
     policy = run["default_policy"]
@@ -153,7 +180,7 @@ th,td{{padding:10px 5px;border-bottom:1px solid #d5e3e3}}meter{{accent-color:#02
 <p>Probability withheld. {escape(run["release_decision"]["reason"])}.</p>
 <p>Construct evidence is descriptive only and did not affect the order. B indicates consistent product certificates, C a complete public pocket match and D insufficient evidence for a complete match. No historical lot is verified.</p>
 <ul>{audit or "<li>No selected assay in the 44-assay review.</li>"}</ul></article>
-{_breakdown(plan, policy)}{context}<article><h2>How the alternatives compare</h2>
+{_breakdown(plan, policy)}{context}{_science(plan)}<article><h2>How the alternatives compare</h2>
 <table><thead><tr><th>Policy</th><th>In selection order</th><th>Shared with {policy}</th></tr></thead><tbody>{comparison}</tbody></table>
 <p>Coverage rewards newly captured reference profiles and uses both negative and positive observations.</p></article>
 <article><h2>Evidence and limits</h2><p>{escape(run["representation"])} · Training excludes query-linked groups at similarity ≥0.60.</p>

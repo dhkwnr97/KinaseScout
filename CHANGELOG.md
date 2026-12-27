@@ -1,5 +1,11 @@
 # Change log
 
+## 0.5.2 Research Preview
+
+- Show PKIS1 assay provenance, reported conditions and the closest reference compounds behind each baseline recommendation. All condition and construct annotations stay outside ranking.
+- Add a local structure audit. Recognize the explicitly specified tartaric acid spectator from two source salts. Keep stereoisomers separate and reject unrecognized mixtures.
+- Recheck 366 structures, 192 assays and all 323 D1 rankings. [Evidence, limitations and reproducibility](docs/v0.5.2/RELEASE.md).
+
 ## 0.5.1 Research Preview
 
 - Check assay and target identity before ranking. Exclude both LYN or both PRKCB splice assays for a declared primary. Reinspect custom catalogs after upgrading.

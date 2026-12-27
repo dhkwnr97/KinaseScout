@@ -11,6 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
+from . import science
 from .bundle import PROFILE_POLICIES, bind, correct
 from .case import Case, initialize, read
 from .chemistry import morgan
@@ -226,6 +227,8 @@ def run(
         "training_hits": {key: int(panel.hits[train, lookup[key]].sum()) for key in picks},
         "batch_probability": summary["release_decision"]["probability"],
         "construct_evidence": evidence(panel, picks),
+        "assay_context": science.assay_context(panel, picks),
+        "neighbors": science.neighbors(panel, train, weights, picks),
     }
     run_id = uuid.uuid4().hex
     summary.update(

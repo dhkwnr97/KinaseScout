@@ -1,0 +1,128 @@
+{
+  "split": {
+    "0.50": {
+      "groups": 25,
+      "n": 323,
+      "hits": 31,
+      "wins": 2,
+      "losses": 23,
+      "changed": 254,
+      "changed_anchor": 65
+    },
+    "0.60": {
+      "groups": 29,
+      "n": 323,
+      "hits": 52,
+      "wins": 0,
+      "losses": 0,
+      "changed": 0,
+      "changed_anchor": 0
+    },
+    "0.70": {
+      "groups": 31,
+      "n": 323,
+      "hits": 44,
+      "wins": 5,
+      "losses": 13,
+      "changed": 271,
+      "changed_anchor": 65
+    },
+    "scaffold": {
+      "groups": 29,
+      "n": 323,
+      "hits": 52,
+      "wins": 0,
+      "losses": 0,
+      "changed": 0,
+      "changed_anchor": 0
+    }
+  },
+  "representations": {
+    "supplied": {
+      "median": 0.27631578947400004,
+      "max": 0.578313253012,
+      "cross_ge60": 0,
+      "n": 323,
+      "hits": 52,
+      "wins": 0,
+      "losses": 0,
+      "changed": 0,
+      "changed_anchor": 0
+    },
+    "reference": {
+      "median": 0.26666666666666666,
+      "max": 0.5625,
+      "cross_ge60": 0,
+      "n": 323,
+      "hits": 50,
+      "wins": 3,
+      "losses": 5,
+      "changed": 217,
+      "changed_anchor": 0
+    },
+    "source": {
+      "median": 0.2692307692307692,
+      "max": 0.5625,
+      "cross_ge60": 0,
+      "n": 323,
+      "hits": 50,
+      "wins": 3,
+      "losses": 5,
+      "changed": 217,
+      "changed_anchor": 0
+    }
+  },
+  "label_stress": {
+    "0.89": {
+      "flipped_labels": 44,
+      "n": 323,
+      "hits": 52,
+      "wins": 0,
+      "losses": 0,
+      "changed": 54,
+      "changed_anchor": 0
+    },
+    "0.91": {
+      "flipped_labels": 46,
+      "n": 323,
+      "hits": 52,
+      "wins": 0,
+      "losses": 0,
+      "changed": 68,
+      "changed_anchor": 0
+    }
+  },
+  "source_vs_reference_morgan": {
+    "pairs": 845,
+    "changed": 4,
+    "different_outcomes": 0
+  },
+  "without_two": {
+    "supplied": {
+      "n": 321,
+      "hits": 51,
+      "wins": 0,
+      "losses": 0,
+      "changed": 21,
+      "changed_anchor": 0
+    },
+    "reference": {
+      "n": 321,
+      "hits": 49,
+      "wins": 3,
+      "losses": 5,
+      "changed": 216,
+      "changed_anchor": 0
+    }
+  },
+  "links": {
+    "full_key": 359,
+    "parent_notation": 5,
+    "salt_stereochemistry_unresolved": 2
+  },
+  "eligible_links": {
+    "full_key": 316,
+    "parent_notation": 5,
+    "salt_stereochemistry_unresolved": 2
+  }
+}
