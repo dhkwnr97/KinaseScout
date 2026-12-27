@@ -25,7 +25,7 @@ In computer-aided drug design (CADD), use the shortlist during lead profiling. R
 Use Python 3.11+ and a CPU. Extract the release's **Source code (zip)** and open its directory or clone the tag below.
 
 ```sh
-git clone --branch v0.5.2 --depth 1 https://github.com/dhkwnr97/KinaseScout.git
+git clone --branch v0.5.3 --depth 1 https://github.com/dhkwnr97/KinaseScout.git
 cd KinaseScout
 python -m venv .ks
 ```
@@ -37,7 +37,19 @@ python -m pip install ".[chem,mcp]"
 kinasescout --version
 ```
 
-For the toy and reference-ID CLI alone, `python -m pip install .` suffices. The `chem` extra adds RDKit for SMILES. The `mcp` extra supports the Model Context Protocol. The `bayes` extra adds SciPy for profile comparisons and Bayesian replays. To install all three from the downloaded release, use `python -m pip install "kinasescout-0.5.2-py3-none-any.whl[bayes,chem,mcp]"`.
+For the toy and reference-ID CLI alone, `python -m pip install .` suffices. The `chem` extra adds RDKit for SMILES. The `mcp` extra supports the Model Context Protocol. The `bayes` extra adds SciPy for profile comparisons and Bayesian replays. To install all three from the downloaded release, use `python -m pip install "kinasescout-0.5.3-py3-none-any.whl[bayes,chem,mcp]"`.
+
+## What changed in v0.5.3 Research Preview
+
+Audit the effect of chemical grouping, first-assay choice and positive-only disclosure using the three pinned public inputs. The default recommender stays on `square_blend`. The new benchmarks are offline development diagnostics. See [results and limitations](docs/v0.5.3/RELEASE.md) and the [analysis plan](docs/v0.5.3/PLAN.md).
+
+```sh
+kinasescout fetch --dest reference
+kinasescout benchmark --reference reference --scenario robustness
+kinasescout benchmark --reference reference --scenario robustness-morgan
+```
+
+The second benchmark requires the chem extra. Each JSON report gives hit counts at 1, 3 and 5, all-case and conditional rates, recovered pairs, sequential and batch costs, paired disclosure controls and service-like simulations. Report the scenario and denominator with each result. The PKIS1 grouped benchmark and a service query have different training exclusions.
 
 ## What changed in v0.5.2 Research Preview
 
@@ -113,7 +125,7 @@ No challenger qualified. The pocket comparison used provisional accession-level 
 
 ## Try it with fictional data
 
-Run from the v0.5.2 source directory. Use Python 3.11 or later in a virtual environment. The wheel runs on a CPU. The example needs no account, API key or reference download.
+Run from the v0.5.3 source directory. Use Python 3.11 or later in a virtual environment. The wheel runs on a CPU. The example needs no account, API key or reference download.
 
 ```sh
 python -m pip install .

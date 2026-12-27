@@ -23,7 +23,16 @@ def parser() -> argparse.ArgumentParser:
     bench.add_argument("--reference", type=Path, required=True)
     bench.add_argument(
         "--scenario",
-        choices=("pilot", "fixed", "fixed-morgan", "fixed-strict", "fixed-union", "bayes"),
+        choices=(
+            "pilot",
+            "fixed",
+            "fixed-morgan",
+            "fixed-strict",
+            "fixed-union",
+            "bayes",
+            "robustness",
+            "robustness-morgan",
+        ),
         default="pilot",
     )
     evaluate_cmd = commands.add_parser(
@@ -145,6 +154,10 @@ def dispatch(args):
         return evaluate(args.run, args.truth)
     if args.command == "benchmark":
         panel = reference.load(args.reference)
+        if args.scenario in ("robustness", "robustness-morgan"):
+            from .research.robustness import benchmark
+
+            return benchmark(panel, morgan=args.scenario == "robustness-morgan")
         if args.scenario == "pilot":
             return pilot(panel)
         if args.scenario == "bayes":

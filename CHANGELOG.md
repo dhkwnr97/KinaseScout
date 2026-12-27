@@ -1,5 +1,11 @@
 # Change log
 
+## 0.5.3 Research Preview
+
+- Add reproducible grouped benchmarks for supplied and chiral Morgan similarities. Separate first-assay choice from changes in the training groups.
+- Report whole-component uncertainty, paired wins, losses, positive-pair retention and experimental cost. Keep the research selector offline and probabilities withheld.
+- [Validation report](docs/v0.5.3/RELEASE.md) and [analysis plan](docs/v0.5.3/PLAN.md).
+
 ## 0.5.2 Research Preview
 
 - Show PKIS1 assay provenance, reported conditions and the closest reference compounds behind each baseline recommendation. All condition and construct annotations stay outside ranking.

@@ -1,0 +1,18 @@
+# 0.5.3 retrospective analysis plan
+
+Frozen before the new replay on 2026-12-27. All outcomes in this PKIS1 cohort have already been examined during development. This is a replication and sensitivity analysis. No prospective preregistration or independent confirmation is claimed.
+
+## Primary comparison
+
+- Reference R0 is the released square_blend score on supplied distances. Compare only the previously defined v0.6 nested selection procedure (one procedure, 16 registered options) with R0. Never deploy its outputs. Existing R0 predictions, score rule, recommendation scope and withheld probabilities must remain unchanged.
+- Use 323 eligible reference records, five outer folds on 29 connected components from author series, parent connectivity and chiral Morgan similarity ≥0.60. Select inside four training folds, obtaining residuals inside three further training folds. Re-run selection with ten group reallocations seeded 60601 through 60610. Never count repetitions as extra compounds.
+- D1 discloses the highest training-prevalence assay, ties by assay ID. Recommend five other assays. A case succeeds with any additional inhibition ≥90% at 1 µM. Record Hit@1/3/5, eligibility and conditional recovery, assay-pair recall and retention, rescues, losses, first-hit stopping cost, batch cost, unsupported cases, fallback and probability holds. Separate choosing R0 from a failed recommendation and from choosing identical assays.
+- Estimate the paired Hit@5 change and marginal R0 rate with 10,000 paired whole-component percentile resamples (PCG64 seed 60601, ratio of totals, linear quantiles). Report equal-component difference, per-component wins/losses and fixed-prediction leave-one-component-out net counts. These intervals condition on fitted predictions.
+- Promotion would require ≥7 net gains, positive equal-component effect, zero observed case losses, ≤1 percentage point decline at each of ranks one and three, no extra sequential cost, positive net on ≥8/10 reallocations and no negative leave-one-component-out net. Independent confirmation remains mandatory. No other contrast decides promotion.
+- Reverse hidden outcomes, perturb held-out low-dose values (delete and randomize), and shuffle diagnostic columns. Check leakage, exclusion, non-overlap, fold coverage, fixed D1 and historical D5 regression. A failed check stops publication until resolved.
+
+## Descriptive contrasts
+
+- Hold training membership fixed to compare supplied vs chiral Morgan. Reconstruct splits at 0.50, 0.60 and 0.70. For each alternative decompose the difference via the original per-case disclosure, then switch to the alternate training disclosure. The transported disclosure is an after-the-fact diagnostic only. Also use constant KIT and PLK1 on every split as outcome-blind controls.
+- Report D0, D1, D5 (training prevalence), D1+ (simulate a five-assay screen, keep only the first training-prevalence ordered positive, exclude the other four from follow-up and omit cases without a positive), and a study-specified EGFR scenario. No real researcher-selected cohort is available. Report a separate sensitivity comparison using the D5 mask on D1+ cases. Never pool these denominators.
+- For each representation distinguish grouped transfer from the 323-row service simulation. Hold the same D1 disclosure for paired exposure diagnostics. Separate queries retaining same-component training support from those with none. Report weak neighbor support (<0.30 maximum similarity) descriptively. The outcome-dependent weak band is computed after prediction only, never as a gate. All panel measurements are historical.

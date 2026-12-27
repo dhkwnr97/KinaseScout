@@ -24,8 +24,8 @@ jobs:
           version: "0.13.14"
           enable-cache: false
       - run: uv sync --locked --all-extras --python ${{ matrix.python }}
-      - run: uv run --no-sync ruff check src tests docs/v0.5.2
-      - run: uv run --no-sync ruff format --check src tests docs/v0.5.2
+      - run: uv run --no-sync ruff check src tests docs/v0.5.2 docs/v0.5.3
+      - run: uv run --no-sync ruff format --check src tests docs/v0.5.2 docs/v0.5.3
       - run: uv run --no-sync kinasescout fetch --dest data/raw/informers-1.0.2/data
       - run: uv run --no-sync pytest -q -rs
       - if: matrix.os == 'windows-latest'
@@ -42,12 +42,12 @@ jobs:
           [[ "$GITHUB_REF_TYPE" != tag || "$GITHUB_REF_NAME" == "v$version" ]]
           [[ "$(uvx --from "./${wheels[0]}" kinasescout --version | tr -d '\r')" == "$version" ]]
 
-  release-052:
+  release-053:
     needs: verify
     if: >-
       github.repository == 'dhkwnr97/KinaseScout' &&
       github.event_name == 'push' && github.ref == 'refs/heads/main' &&
-      github.event.head_commit.message == 'Release KinaseScout v0.5.2 Research Preview'
+      github.event.head_commit.message == 'Release KinaseScout v0.5.3 Research Preview'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     permissions:
@@ -62,17 +62,17 @@ jobs:
           enable-cache: false
       - run: |
           uv build
-          test -f dist/kinasescout-0.5.2.tar.gz
-          test "$(uvx --from ./dist/kinasescout-0.5.2-py3-none-any.whl kinasescout --version)" = "0.5.2"
-          uv run --no-project --isolated --with ./dist/kinasescout-0.5.2-py3-none-any.whl python -I -c 'from kinasescout.science import _catalog; assert len(_catalog()) == 192'
-          cp docs/v0.5.2/RELEASE.md dist/
+          test -f dist/kinasescout-0.5.3.tar.gz
+          test "$(uvx --from ./dist/kinasescout-0.5.3-py3-none-any.whl kinasescout --version)" = "0.5.3"
+          uv run --no-project --isolated --with ./dist/kinasescout-0.5.3-py3-none-any.whl python -I -c 'from kinasescout.science import _catalog; from kinasescout.research.robustness import group_table; assert len(_catalog()) == 192 and group_table().shape == (323, 4)'
+          cp docs/v0.5.3/RELEASE.md dist/
           (cd dist && sha256sum *.whl *.tar.gz RELEASE.md > SHA256SUMS)
       - name: Publish the verified research preview once
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           test "$(gh api repos/$GITHUB_REPOSITORY/commits/main --jq .sha)" = "$GITHUB_SHA"
-          gh release create v0.5.2 dist/*.whl dist/*.tar.gz dist/RELEASE.md dist/SHA256SUMS --target "$GITHUB_SHA" --prerelease \
-            --title 'KinaseScout v0.5.2 Research Preview' --notes-file docs/v0.5.2/RELEASE.md
-          gh release view v0.5.2 --json url,assets,isDraft,isPrerelease
-          test "$(gh api repos/$GITHUB_REPOSITORY/commits/v0.5.2 --jq .sha)" = "$GITHUB_SHA"
+          gh release create v0.5.3 dist/*.whl dist/*.tar.gz dist/RELEASE.md dist/SHA256SUMS --target "$GITHUB_SHA" --prerelease \
+            --title 'KinaseScout v0.5.3 Research Preview' --notes-file docs/v0.5.3/RELEASE.md
+          gh release view v0.5.3 --json url,assets,isDraft,isPrerelease
+          test "$(gh api repos/$GITHUB_REPOSITORY/commits/v0.5.3 --jq .sha)" = "$GITHUB_SHA"
