@@ -67,6 +67,14 @@ uv run --locked --all-extras python docs/v0.5.2/sensitivity.py runs/v0.5.2/repea
 
 Compare assays.csv with src/kinasescout/assays.csv and sensitivity.json with docs/v0.5.2/sensitivity.json. Roll back in a separate environment using the v0.5.1 wheel and reinspect original input files. The additional salt spelling may require manual review on rollback.
 
+## Distribution audit
+
+The derived crosswalk covers 192 assays and 190 unique UniProt accessions. LYN and PRKCB each have two splice assays. The 148 assays outside the original construct review remain ungraded. The five parent notation differences were 56603975, 57399800, 57403319, 24180608 and 44433171. RDKit 2026.09.3 was used for the local structure audit. Two runs produced identical sensitivity JSON (SHA-256 `135544956feb9097afd16d524065fc223d844d708e3fb1c6f7a11ee78cdf6d69`).
+
+The clean Windows wheel passed the 41 focused tests above. Its full product run had 124 passes and four skips including the local-only data audit. A separate NumPy-only wheel installation returned PKC.eta, AKT3, IKKE, AKT1 and PRKX for reference 11959682 with no disclosures. All five had context and five reference neighbors. This is a software example with no outcome claim.
+
+[Candidate GitHub Actions](https://github.com/dhkwnr97/KinaseScout/actions/runs/52057984693) passed on Ubuntu with Python 3.11 and Windows with Python 3.13. Each platform passed 125 product tests with three skips (Torch and local data), plus seven structural checks with two skips. Windows also passed both Bayesian checks. These runs overlap and should be reported separately.
+
 ## Sources
 
 - [Elkins et al., PKIS screen and supplementary workbook 3](https://doi.org/10.1038/nbt.3374), particularly Assay and Panel information, HUGO names, HeatMap Stds and the two dose sheets.
