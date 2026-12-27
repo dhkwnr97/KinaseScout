@@ -144,6 +144,7 @@ th,td{{padding:10px 5px;border-bottom:1px solid #d5e3e3}}meter{{accent-color:#02
 <p>Enzyme activity at 1 µM · Inhibition threshold ≥90% · {run["reference"]}</p>
 <article><small>DECISION · {run["status"]}</small>
 <h2>{policy} selected {len(picks)} of {run["budget"]} requested assays</h2>
+<p>Supported budget: 1–192. The Hit@5 benchmark uses five follow-up assays only.</p>
 <p>{run["observed_count"]} observed · {run["candidate_count"]} candidates · {run["training_count"]} training compounds · Maximum Tanimoto {run["max_similarity"]:.3f}</p>
 <table><thead><tr><th>Rank</th><th>Assay</th><th>Ranking score</th></tr></thead><tbody>{details}</tbody></table>
 <p>{description}</p>
@@ -159,4 +160,4 @@ th,td{{padding:10px 5px;border-bottom:1px solid #d5e3e3}}meter{{accent-color:#02
 <ul>{evidence or "<li>No measurements supplied</li>"}</ul>
 <p>Exclusions · {exclusions or "None"}</p><p>Warnings · {escape(warnings)}</p>
 <p>Single-concentration activity cannot establish selectivity, toxicity or clinical benefit. Confirm assay identity and conditions before use.</p></article>
-<footer>Run {run["run_id"]} · KinaseScout {run["versions"]["kinasescout"]}</footer></main></body></html>"""
+<footer>Input {escape(run["input_id"])} · Run {run["run_id"]} · KinaseScout {run["versions"]["kinasescout"]}</footer></main></body></html>"""

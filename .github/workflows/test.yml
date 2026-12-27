@@ -32,4 +32,46 @@ jobs:
         run: uv run --locked --all-extras --group study pytest -q docs/v0.3.1/test_bayes.py
       - run: uv run --locked --all-extras --group audit python -m pytest -q workflow/structures
       - run: uv build
-      - run: uvx --from ./dist/kinasescout-0.5.0-py3-none-any.whl kinasescout --version
+      - name: Verify isolated wheel against project version and release tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(uv run --no-sync python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])' | tr -d '\r')
+          wheels=(dist/*.whl)
+          [[ ${#wheels[@]} == 1 && "${wheels[0]}" == "dist/kinasescout-$version-py3-none-any.whl" ]]
+          [[ "$GITHUB_REF_TYPE" != tag || "$GITHUB_REF_NAME" == "v$version" ]]
+          [[ "$(uvx --from "./${wheels[0]}" kinasescout --version | tr -d '\r')" == "$version" ]]
+
+  release-051:
+    needs: verify
+    if: >-
+      github.repository == 'dhkwnr97/KinaseScout' &&
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      github.event.head_commit.message == 'Release KinaseScout v0.5.1 Research Preview'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          version: "0.13.14"
+          enable-cache: false
+      - run: |
+          uv build
+          test -f dist/kinasescout-0.5.1.tar.gz
+          test "$(uvx --from ./dist/kinasescout-0.5.1-py3-none-any.whl kinasescout --version)" = "0.5.1"
+          cp docs/v0.5.1/RELEASE.md dist/
+          (cd dist && sha256sum *.whl *.tar.gz RELEASE.md > SHA256SUMS)
+      - name: Publish the verified research preview once
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api repos/$GITHUB_REPOSITORY/commits/main --jq .sha)" = "$GITHUB_SHA"
+          gh release create v0.5.1 dist/*.whl dist/*.tar.gz dist/RELEASE.md dist/SHA256SUMS --target "$GITHUB_SHA" --prerelease \
+            --title 'KinaseScout v0.5.1 Research Preview' --notes-file docs/v0.5.1/RELEASE.md
+          gh release view v0.5.1 --json url,assets,isDraft,isPrerelease
+          test "$(gh api repos/$GITHUB_REPOSITORY/commits/v0.5.1 --jq .sha)" = "$GITHUB_SHA"

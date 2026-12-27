@@ -25,7 +25,7 @@ In computer-aided drug design (CADD), use the shortlist during lead profiling. R
 Use Python 3.11+ and a CPU. Extract the release's **Source code (zip)** and open its directory or clone the tag below.
 
 ```sh
-git clone --branch v0.5.0 --depth 1 https://github.com/dhkwnr97/KinaseScout.git
+git clone --branch v0.5.1 --depth 1 https://github.com/dhkwnr97/KinaseScout.git
 cd KinaseScout
 python -m venv .ks
 ```
@@ -37,7 +37,11 @@ python -m pip install ".[chem,mcp]"
 kinasescout --version
 ```
 
-For the toy and reference-ID CLI alone, `python -m pip install .` suffices. The `chem` extra adds RDKit for SMILES. The `mcp` extra supports the Model Context Protocol. The `bayes` extra adds SciPy for profile comparisons and Bayesian replays. To install all three from the downloaded release, use `python -m pip install "kinasescout-0.5.0-py3-none-any.whl[bayes,chem,mcp]"`.
+For the toy and reference-ID CLI alone, `python -m pip install .` suffices. The `chem` extra adds RDKit for SMILES. The `mcp` extra supports the Model Context Protocol. The `bayes` extra adds SciPy for profile comparisons and Bayesian replays. To install all three from the downloaded release, use `python -m pip install "kinasescout-0.5.1-py3-none-any.whl[bayes,chem,mcp]"`.
+
+## What changed in v0.5.1 Research Preview
+
+Reinspect existing inputs. We now reject inconsistent assay and target IDs and exclude both splice assays of a declared LYN or PRKCB primary. CLI, MCP and HTML share the input ID. The PKIS1 scoring rule is unchanged. See [validation and migration](docs/v0.5.1/RELEASE.md) for the public D1 replay and its limits.
 
 ## What changed in v0.5.0 Research Preview
 
@@ -103,7 +107,7 @@ No challenger qualified. The pocket comparison used provisional accession-level 
 
 ## Try it with fictional data
 
-Run from the v0.5.0 source directory. Use Python 3.11 or later in a virtual environment. The wheel runs on a CPU. The example needs no account, API key or reference download.
+Run from the v0.5.1 source directory. Use Python 3.11 or later in a virtual environment. The wheel runs on a CPU. The example needs no account, API key or reference download.
 
 ```sh
 python -m pip install .
@@ -170,9 +174,9 @@ Use one compound per directory. Keep the generated headers, even when optional v
 | File | What to enter |
 | --- | --- |
 | `compounds.csv` | Use one local ID and either a reference ID or SMILES. If known, give the primary target ID and a supporting source together. |
-| `panel.csv` | Retain the source assay IDs and construct labels. Mark unavailable tests `false`. Keep observed tests in the catalog. Set target IDs consistently so every assay for a declared primary target is excluded. |
+| `panel.csv` | Retain the source assay IDs and construct labels. Mark unavailable tests `false`. Keep observed tests in the catalog. Keep the generated target ID equal to its assay ID. LYN splice assays also accept LYN or P07948, and PKC.beta1/2 also accept PRKCB or P05771. A declared primary excludes both assays in its pair. Other aliases are unsupported. |
 | `observations.csv` | Enter one row per technical replicate. Use 1 µM and 0–100 percent inhibition. Leave unmeasured assays out. |
-| `config.json` | Default batch budget is 5. Optionally set `min_similarity` between 0 and 1 to abstain below a chosen support threshold. |
+| `config.json` | Budget accepts integers 1–192. The default and Hit@5 evaluation budget is 5. Other budgets trigger a warning. Optionally set `min_similarity` between 0 and 1 to abstain below a chosen support threshold. |
 
 The fictional case uses these rows.
 

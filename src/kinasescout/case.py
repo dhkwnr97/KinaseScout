@@ -16,6 +16,21 @@ PANEL = "assay_id target_id construct assay_type concentration_uM eligible".spli
 OBS = "compound_id assay_id concentration_uM inhibition_pct source_id replicate_id".split()
 FILES = ("compounds.csv", "panel.csv", "observations.csv", "config.json")
 
+# Shared accessions in docs/v0.5/construct_grades.csv. Group only for primary
+# exclusion. Never pool measurements or treat splice assays as interchangeable.
+_SPLICE_TARGETS = {
+    "LYNA": ("LYN", "P07948"),
+    "LYNB": ("LYN", "P07948"),
+    "PKC.beta1": ("PRKCB", "P05771"),
+    "PKC.beta2": ("PRKCB", "P05771"),
+}
+
+
+def _target_aliases(panel: Panel, assay: str) -> tuple[str, ...]:
+    if panel.version == "pkis1-p0" and assay in _SPLICE_TARGETS:
+        return (*_SPLICE_TARGETS[assay], assay)
+    return (assay,)
+
 
 @dataclass(frozen=True)
 class Case:
@@ -130,7 +145,12 @@ def _catalog(rows, panel):
             raise ValueError(
                 f"Incompatible assay, construct, unit or eligibility at panel.csv row {n}."
             )
-        targets[key] = r["target_id"]
+        aliases = _target_aliases(panel, key)
+        if r["target_id"] not in aliases:
+            raise ValueError(
+                f"Incompatible target_id at panel.csv row {n}. Expected one of {aliases}."
+            )
+        targets[key] = aliases[0]
         if r["eligible"] == "false":
             excluded[key] = "disabled"
     if not targets:
@@ -195,10 +215,12 @@ def read(folder: Path, panel: Panel) -> Case:
     if bool(ref) == bool(smi) or (ref and ref not in panel.compounds):
         raise ValueError("Supply exactly one known reference ID or SMILES string.")
     targets, excluded = _catalog(records(files["panel.csv"], PANEL, "panel.csv"), panel)
-    primary = row["primary_target_id"]
-    if bool(primary) != bool(row["primary_source"]) or (
-        primary and primary not in targets.values()
-    ):
+    declared = row["primary_target_id"]
+    primary = next(
+        (target for key, target in targets.items() if declared in _target_aliases(panel, key)),
+        None,
+    )
+    if bool(declared) != bool(row["primary_source"]) or (declared and primary is None):
         raise ValueError("A declared primary target requires a matching panel target and source.")
     for key, target in targets.items():
         if primary == target:
@@ -209,6 +231,8 @@ def read(folder: Path, panel: Panel) -> Case:
     excluded.update(dict.fromkeys(observed, "observed"))
     if not primary:
         warnings.append("primary_target_unverified")
+    if budget != 5:
+        warnings.append("outside_hit_at_5_budget")
     if not any(x >= 90 for x in observed.values()):
         warnings.append("no_observed_positive")
     fingerprint = json.dumps([panel.version, panel.hashes, hashes], sort_keys=True).encode()

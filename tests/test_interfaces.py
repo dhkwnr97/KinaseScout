@@ -86,6 +86,15 @@ def test_local_stdio_connector_roundtrip(tmp_path):
                 "inhibition_pct"
             ] == 95
             export = await call("export_report", run_id=rid)
+            report = tmp_path / "mcp" / export["report"]
+            saved = json.loads(report.with_name("run.json").read_bytes())
+            html = report.read_text(encoding="utf8")
+            for key in ("input_id", "effective_policy", "release_decision", "assay_plan"):
+                assert expected[key] == job[key] == saved[key]
+            assert job["input_id"] in html and job["release_decision"]["reason"] in html
+            assert f"Effective {job['effective_policy']}" in html
+            assert ", ".join(job["selected"]) in html
+            assert "A1 · 95% · toy" in html
             assert scan["release_decision"] == job["release_decision"] == export["release_decision"]
             assert (
                 job["assay_plan"]["construct_evidence"]

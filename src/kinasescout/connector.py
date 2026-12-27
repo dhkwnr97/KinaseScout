@@ -71,6 +71,7 @@ def serve(root: Path, out: Path, panel: Panel, annotations: bool = False) -> Non
             raise ValueError("Case or output changed or is unavailable. Inspect again.") from err
         runs[result["run_id"]] = result
         return {
+            "input_id": result["input_id"],
             "run_id": result["run_id"],
             "status": result["status"],
             "default_policy": result["default_policy"],

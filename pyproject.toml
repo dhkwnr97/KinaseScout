@@ -4,7 +4,7 @@ build-backend = "uv_build"
 
 [project]
 name = "kinasescout"
-version = "0.5.0"
+version = "0.5.1"
 description = "Rank follow-up kinase assays using chemical similarity and observed inhibition."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -37,7 +37,7 @@ study = [
 ]
 
 [tool.uv.build-backend]
-source-include = ["docs/v0.5/*.md", "docs/v0.5/*.csv", "docs/v0.5/*.py", "docs/v0.5/*.json", "docs/v0.5/*.txt", "examples/synthetic/*.csv", "CHANGELOG.md", "tests/*.py", "skills/kinasescout/SKILL.md", "docs/methods.md", "docs/connector.md", "docs/v0.3/protocol.json", "docs/v0.4/*.md", "docs/v0.4/*.json", "docs/v0.4/*.py", "docs/v0.3.1/BAYES*.md", "docs/v0.3.1/bayes.py", "docs/v0.3.1/metrics.py", "docs/v0.3.1/predictive.py", "docs/v0.3.1/test_bayes.py", "docs/v0.3.1/bayes*.txt"]
+source-include = ["docs/v0.5.1/RELEASE.md", "docs/v0.5/*.md", "docs/v0.5/*.csv", "docs/v0.5/*.py", "docs/v0.5/*.json", "docs/v0.5/*.txt", "examples/synthetic/*.csv", "CHANGELOG.md", "tests/*.py", "skills/kinasescout/SKILL.md", "docs/methods.md", "docs/connector.md", "docs/v0.3/protocol.json", "docs/v0.4/*.md", "docs/v0.4/*.json", "docs/v0.4/*.py", "docs/v0.3.1/BAYES*.md", "docs/v0.3.1/bayes.py", "docs/v0.3.1/metrics.py", "docs/v0.3.1/predictive.py", "docs/v0.3.1/test_bayes.py", "docs/v0.3.1/bayes*.txt"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

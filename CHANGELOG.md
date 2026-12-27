@@ -1,5 +1,11 @@
 # Change log
 
+## 0.5.1 Research Preview
+
+- Check assay and target identity before ranking. Exclude both LYN or both PRKCB splice assays for a declared primary. Reinspect custom catalogs after upgrading.
+- Show the input ID in HTML and MCP and flag budgets outside the five-assay benchmark.
+- Add a public regression test covering 323 full D1 rankings. Verify the built wheel against its project version. [Results and migration](docs/v0.5.1/RELEASE.md).
+
 ## 0.5.0 Research Preview
 
 - Retain v0.4.0 rankings, cutoffs, opt-in policies and null success probabilities. Explain withheld estimates in CLI, MCP and HTML.
