@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 
 from .chemistry import audit_structure
+from .preview import review_evidence
 
 FILES = ("compounds.csv", "assays.csv", "observations.csv")
 READOUTS = {
@@ -108,6 +109,9 @@ class Panel:
         order = np.lexsort((self.assays, -score))[:budget]
         return dict(
             protocol=self.meta,
+            construct_evidence=review_evidence(
+                self.meta, getattr(self, "manifest_sha256", None), [self.assays[j] for j in order]
+            ),
             query=q["parent_key"],
             excluded=excluded,
             training=len(ix),

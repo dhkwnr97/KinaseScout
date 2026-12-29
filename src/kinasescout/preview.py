@@ -67,6 +67,20 @@ def evidence(panel: Panel, picks: list[str]) -> dict:
         panel.hashes.get(k) != HASHES[k] for k in (ACTIVITY, DISTANCE)
     ):
         return {}
+    return _annotations(picks)
+
+
+# The verified manifest pins the underlying assay, compound and measurement files.
+REVIEW_MANIFEST = "2ebec4fbb32d323ac0896497b44b26d6afb707cf1b2abe639900a6c202942e86"
+
+
+def review_evidence(meta: dict, manifest: str | None, picks: list[str]) -> dict:
+    if meta["panel_id"] != "pkis1-review" or manifest != REVIEW_MANIFEST or "AKT1" not in picks:
+        return {}
+    return _annotations(["AKT1"])
+
+
+def _annotations(picks: list[str]) -> dict:
     result = {}
     for name in picks:
         if name in _AUDIT:
@@ -78,4 +92,36 @@ def evidence(panel: Panel, picks: list[str]) -> dict:
                 chain=chain or None,
                 used_for_ranking=False,
             )
+    if "AKT1" in result:
+        result["AKT1"].update(
+            certificate=dict(
+                source="Millipore CoA matched to PKIS Nanosyn panel row 8",
+                catalog="14-276",
+                lot="25446AU",
+                lot_match=True,
+                construct="Full-length human AKT1, N-terminal His6 and rTEV site",
+                host="Sf21",
+                activation="GST-MAPKAP-K2 and PDK1",
+                recombinant_length=508,
+                canonical_matches=480,
+                canonical_length=480,
+                sequence_basis="Declared sequence and translated CDS, P31749 sequence version 2",
+                residue_478="Gly in both certificate and P31749",
+                ms_coverage_pct=53,
+                independent_review="pending",
+            ),
+            template=dict(
+                reference="P31749",
+                segment=[144, 480],
+                differences=["S473D", "G478S"],
+                exact_construct=False,
+            ),
+            summary=(
+                "PKIS1 AKT1, Millipore 14-276 lot 25446AU matches the assay record. "
+                "The declared full-length AKT1 sequence matches P31749 at 480/480 residues "
+                "(53% mass spectrometry coverage). PDB 3MVH chain A covers the AKT1 segment "
+                "144–480 with S473D and G478S relative to P31749. "
+                "This is a partial structural example only. Grade C remains pending independent review."
+            ),
+        )
     return result

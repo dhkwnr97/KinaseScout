@@ -157,6 +157,7 @@ def main():
                 budget=result["budget"],
                 selected=plan["ordered_assays"],
                 breakdown=plan["breakdown"],
+                construct_evidence=plan["construct_evidence"],
                 training_hits=plan["training_hits"],
                 training_count=plan["training_count"],
                 query_max_similarity=result["max_similarity"],

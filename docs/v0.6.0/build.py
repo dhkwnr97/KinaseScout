@@ -19,8 +19,8 @@ payload = {"run.py": (here / "run.py").read_bytes()}
 for path in Path("src/kinasescout").rglob("*"):
     if path.suffix in (".py", ".csv", ".json"):
         payload["engine/" + path.relative_to("src").as_posix()] = path.read_bytes()
-payload["engine/kinasescout-0.6.0.dist-info/METADATA"] = (
-    b"Metadata-Version: 2.1\nName: kinasescout\nVersion: 0.6.0\n"
+payload["engine/kinasescout-0.6.1.dist-info/METADATA"] = (
+    b"Metadata-Version: 2.1\nName: kinasescout\nVersion: 0.6.1\n"
 )
 with ZipFile(archive) as z:
     for n in [
@@ -40,7 +40,7 @@ with ZipFile(archive) as z:
 for host in ["ChatGPT", "Claude"]:
     meta = dict(
         name="kinasescout-portable",
-        version="0.6.0",
+        version="0.6.1",
         description="Compare kinase profiling panels and export assay rankings.",
     )
     manifest = ".claude-plugin/plugin.json"
@@ -48,7 +48,7 @@ for host in ["ChatGPT", "Claude"]:
         manifest = "plugin.json"
         meta["$schema"] = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
         meta["extensions"] = {"com.openai": {"interface": {"displayName": "KinaseScout Portable"}}}
-    with ZipFile(f"dist/KinaseScout-{host}-0.6.0.zip", "w", ZIP_DEFLATED) as out:
+    with ZipFile(f"dist/KinaseScout-{host}-0.6.1.zip", "w", ZIP_DEFLATED) as out:
         out.writestr(manifest, json.dumps(meta))
         out.write("LICENSE", "LICENSE")
         out.write(here / "SKILL.md", prefix + "SKILL.md")

@@ -42,12 +42,12 @@ jobs:
           [[ "$GITHUB_REF_TYPE" != tag || "$GITHUB_REF_NAME" == "v$version" ]]
           [[ "$(uvx --from "./${wheels[0]}" kinasescout --version | tr -d '\r')" == "$version" ]]
 
-  release-060:
+  release-061:
     needs: verify
     if: >-
       github.repository == 'dhkwnr97/KinaseScout' &&
       github.event_name == 'push' && github.ref == 'refs/heads/main' &&
-      github.event.head_commit.message == 'Release KinaseScout v0.6.0 Research Preview'
+      github.event.head_commit.message == 'Release KinaseScout v0.6.1 Research Preview'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     permissions:
@@ -62,20 +62,20 @@ jobs:
           enable-cache: false
       - run: |
           uv build
-          test -f dist/kinasescout-0.6.0.tar.gz
-          test "$(uvx --from ./dist/kinasescout-0.6.0-py3-none-any.whl kinasescout --version)" = "0.6.0"
-          uv run --no-project --isolated --with ./dist/kinasescout-0.6.0-py3-none-any.whl python -I -c 'from kinasescout.science import _catalog; from kinasescout.research.robustness import group_table; assert len(_catalog()) == 192 and group_table().shape == (323, 4)'
+          test -f dist/kinasescout-0.6.1.tar.gz
+          test "$(uvx --from ./dist/kinasescout-0.6.1-py3-none-any.whl kinasescout --version)" = "0.6.1"
+          uv run --no-project --isolated --with ./dist/kinasescout-0.6.1-py3-none-any.whl python -I -c 'from kinasescout.science import _catalog; from kinasescout.research.robustness import group_table; assert len(_catalog()) == 192 and group_table().shape == (323, 4)'
           curl -fL --retry 3 --max-time 1200 'https://zenodo.org/records/25735105/files/All-panels-local.zip?download=1' -o "$RUNNER_TEMP/panels.zip"
           uv run --extra chem python docs/v0.6.0/build.py "$RUNNER_TEMP/panels.zip"
           uv run --extra chem python docs/v0.6.0/check.py
-          cp docs/v0.6.0/RELEASE.md dist/
+          cp docs/v0.6.1/RELEASE.md dist/
           (cd dist && sha256sum *.zip *.whl *.tar.gz RELEASE.md > SHA256SUMS)
       - name: Publish the verified research preview once
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           test "$(gh api repos/$GITHUB_REPOSITORY/commits/main --jq .sha)" = "$GITHUB_SHA"
-          gh release create v0.6.0 dist/*.zip dist/*.whl dist/*.tar.gz dist/RELEASE.md dist/SHA256SUMS --target "$GITHUB_SHA" --prerelease \
-            --title 'KinaseScout v0.6.0 Research Preview' --notes-file docs/v0.6.0/RELEASE.md
-          gh release view v0.6.0 --json url,assets,isDraft,isPrerelease
-          test "$(gh api repos/$GITHUB_REPOSITORY/commits/v0.6.0 --jq .sha)" = "$GITHUB_SHA"
+          gh release create v0.6.1 dist/*.zip dist/*.whl dist/*.tar.gz dist/RELEASE.md dist/SHA256SUMS --target "$GITHUB_SHA" --prerelease \
+            --title 'KinaseScout v0.6.1 Research Preview' --notes-file docs/v0.6.1/RELEASE.md
+          gh release view v0.6.1 --json url,assets,isDraft,isPrerelease
+          test "$(gh api repos/$GITHUB_REPOSITORY/commits/v0.6.1 --jq .sha)" = "$GITHUB_SHA"

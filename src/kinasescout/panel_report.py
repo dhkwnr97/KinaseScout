@@ -106,6 +106,12 @@ th:nth-child(2),td:nth-child(2){text-align:left}small{color:#405c64}strong{color
                     f"<strong>{escape(m['endpoint'])} · {m['concentration_uM']} µM</strong> · {escape(m['readout'])} · response {escape(m['comparator'])} {m['cutoff']}%",
                     f"<p>{r['training']} training compounds · {r['assay_count']} assays · {len(r['excluded'])} query exclusions · maximum similarity {r['neighbors'][0]['similarity']:.3f}</p>",
                     "<p>" + escape(r.get("scope", "")) + "</p>",
+                    *(
+                        "<p>"
+                        + escape(item["summary"])
+                        + " Evidence only. Scores are unchanged.</p>"
+                        for item in r.get("construct_evidence", {}).values()
+                    ),
                     "<table><tr><th>Rank</th><th>Assay</th><th>Score</th><th>Chemical</th><th>Prevalence</th></tr>",
                 ]
             )

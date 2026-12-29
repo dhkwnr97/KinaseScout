@@ -106,6 +106,7 @@ def render(run: dict, rows: list[dict]) -> str:
     audit = "".join(
         f"<li>{escape(key)} · {escape(item['uniprot'])} · Grade {item['grade']}"
         + (f" · PDB {escape(item['pdb'])} chain {escape(item['chain'])}" if item["pdb"] else "")
+        + ("<br>" + escape(item["summary"]) if "summary" in item else "")
         + "</li>"
         for key, item in plan["construct_evidence"].items()
     )
@@ -178,7 +179,7 @@ th,td{{padding:10px 5px;border-bottom:1px solid #d5e3e3}}meter{{accent-color:#02
 <p>Requested {escape(run["requested_policy"])} · Effective {escape(run["effective_policy"])} · Fallback {escape(run["fallback_reason"] or "none")}</p><p>Scores order tests. Success probabilities and downstream biological effects remain unknown.</p></article>
 <article><h2>Research preview</h2>
 <p>Probability withheld. {escape(run["release_decision"]["reason"])}.</p>
-<p>Construct evidence is descriptive only and did not affect the order. B indicates consistent product certificates, C a complete public pocket match and D insufficient evidence for a complete match. No historical lot is verified.</p>
+<p>Construct evidence is descriptive only and did not affect the order. B indicates consistent product certificates, C a complete public pocket match and D insufficient evidence for a complete match. A lot match alone does not establish that a PDB model reproduces the assay construct.</p>
 <ul>{audit or "<li>No selected assay in the 44-assay review.</li>"}</ul></article>
 {_breakdown(plan, policy)}{context}{_science(plan)}<article><h2>How the alternatives compare</h2>
 <table><thead><tr><th>Policy</th><th>In selection order</th><th>Shared with {policy}</th></tr></thead><tbody>{comparison}</tbody></table>

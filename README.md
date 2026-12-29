@@ -1,8 +1,10 @@
 # KinaseScout
 
-## KinaseScout v0.6.0 Research Preview
+## KinaseScout v0.6.1 Research Preview
 
-Download **KinaseScout-ChatGPT-0.6.0.zip** or **KinaseScout-Claude-0.6.0.zip** from Assets. In your desktop app choose Plugins → Add → Upload plugin, select the matching ZIP and enable it. Use a session that can execute Python 3.11+ with NumPy and RDKit. The skill runs locally in the host execution environment without a separate MCP server. A chat-only session cannot run the engine.
+[AKT1 evidence update](docs/v0.6.1/RELEASE.md) documents the PKIS1 lot match and the differences from PDB 3MVH. This annotation does not change rankings or transfer to unrelated panels.
+
+Download **KinaseScout-ChatGPT-0.6.1.zip** or **KinaseScout-Claude-0.6.1.zip** from Assets. In your desktop app choose Plugins → Add → Upload plugin, select the matching ZIP and enable it. Use a session that can execute Python 3.11+ with NumPy and RDKit. The skill runs locally in the host execution environment without a separate MCP server. A chat-only session cannot run the engine.
 
 Try “Use KinaseScout to compare gefitinib on PKIS2 and KiRHub. Three assays each.” For confidential structures, attach a one-row SMILES CSV or a single SDF instead of using a public lookup. Check the host's privacy settings before sharing compounds.
 
@@ -12,7 +14,7 @@ The original PKIS1 default is preserved. Explicit comparisons use eight independ
 
 Both extracted plugin runners were tested with the PKIS1 demo and a two-panel structure query. Host GUI acceptance remains unverified.
 
-[Download desktop plugins](https://github.com/dhkwnr97/KinaseScout/releases/tag/v0.6.0) · [Panel processing, formulas and exclusions](docs/v0.6.0/SOURCES.md)
+[Download desktop plugins](https://github.com/dhkwnr97/KinaseScout/releases/tag/v0.6.1) · [Panel processing, formulas and exclusions](docs/v0.6.0/SOURCES.md)
 
 ```mermaid
 flowchart TD
@@ -55,7 +57,7 @@ In computer-aided drug design (CADD), use the shortlist during lead profiling. R
 Use Python 3.11+ and a CPU. Extract the release's **Source code (zip)** and open its directory or clone the tag below.
 
 ```sh
-git clone --branch v0.6.0 --depth 1 https://github.com/dhkwnr97/KinaseScout.git
+git clone --branch v0.6.1 --depth 1 https://github.com/dhkwnr97/KinaseScout.git
 cd KinaseScout
 python -m venv .ks
 ```
@@ -67,7 +69,7 @@ python -m pip install ".[chem,mcp]"
 kinasescout --version
 ```
 
-For the toy and reference-ID CLI alone, `python -m pip install .` suffices. The `chem` extra adds RDKit for SMILES. The `mcp` extra supports the Model Context Protocol. The `bayes` extra adds SciPy for profile comparisons and Bayesian replays. To install all three from the downloaded release, use `python -m pip install "kinasescout-0.6.0-py3-none-any.whl[bayes,chem,mcp]"`.
+For the toy and reference-ID CLI alone, `python -m pip install .` suffices. The `chem` extra adds RDKit for SMILES. The `mcp` extra supports the Model Context Protocol. The `bayes` extra adds SciPy for profile comparisons and Bayesian replays. To install all three from the downloaded release, use `python -m pip install "kinasescout-0.6.1-py3-none-any.whl[bayes,chem,mcp]"`.
 
 ## What changed in v0.5.3 Research Preview
 

@@ -1,5 +1,11 @@
 # Change log
 
+## 0.6.1 Research Preview
+
+- Match the PKIS1 AKT1 assay to a historical lot and distinguish its full-length sequence from PDB 3MVH chain A. The public summary excludes the certificate file.
+- Restrict this annotation to the original reference and its verified comparison subset. Ranking, probability holds and the eight panel datasets are unchanged.
+- [Evidence and limitations](docs/v0.6.1/RELEASE.md).
+
 ## 0.6.0 Research Preview
 
 - Add two portable desktop archives, independent panel comparisons, a custom panel importer and structure-linked annotations. See [release notes](docs/v0.6.0/RELEASE.md).

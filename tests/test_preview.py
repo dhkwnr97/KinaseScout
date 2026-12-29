@@ -38,3 +38,29 @@ def test_preview_offline_report(tmp_path):
     )
     assert result["probability"] is result["assay_plan"]["batch_probability"] is None
     assert decision()["reason"] in (folder / "report.html").read_text(encoding="utf8")
+
+
+def test_akt1_lot_and_template_are_separate():
+    from kinasescout.preview import REVIEW_MANIFEST, review_evidence
+
+    m = {"panel_id": "pkis1-review"}
+    result = review_evidence(m, REVIEW_MANIFEST, ["AKT1"])["AKT1"]
+    assert result["grade"] == "C" and not result["used_for_ranking"]
+    assert result["certificate"]["lot"] == "25446AU"
+    assert result["certificate"]["canonical_matches"] == 480
+    assert result["template"]["differences"] == ["S473D", "G478S"]
+    assert result["certificate"]["independent_review"] == "pending"
+    assert not result["template"]["exact_construct"]
+    assert not review_evidence(m, "bad", ["AKT1"])
+    assert not review_evidence(m, REVIEW_MANIFEST, ["AKT2"])
+    for label in (
+        "pkis2-s4-review",
+        "kcgs-v1-s8",
+        "kirhub",
+        "emd1",
+        "emd10",
+        "rbc",
+        "lincs",
+        "custom",
+    ):
+        assert not review_evidence({"panel_id": label}, REVIEW_MANIFEST, ["AKT1"])
