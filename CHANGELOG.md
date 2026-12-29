@@ -1,5 +1,9 @@
 # Change log
 
+## 0.6.0 Research Preview
+
+- Add two portable desktop archives, independent panel comparisons, a custom panel importer and structure-linked annotations. See [release notes](docs/v0.6.0/RELEASE.md).
+
 ## 0.5.3 Research Preview
 
 - Add reproducible grouped benchmarks for supplied and chiral Morgan similarities. Separate first-assay choice from changes in the training groups.
